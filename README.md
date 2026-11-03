@@ -25,7 +25,7 @@ ng version
 Clone the repository:
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/ChhenG02/gamestore-angular.git
 ```
 
 Navigate to the project directory:
