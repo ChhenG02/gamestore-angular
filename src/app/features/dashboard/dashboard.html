@@ -1,0 +1,190 @@
+<div class="dashboard-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Dashboard</h2>
+      <p class="page-subtitle">Overview of your store performance, monthly KPIs, and revenue analytics.</p>
+    </div>
+  </div>
+
+  <!-- 4 Summary KPI Cards -->
+  <div class="stats-grid">
+    <!-- 1. Revenue This Month -->
+    <div class="stat-card">
+      <div class="stat-info">
+        <span class="stat-label">Revenue This Month</span>
+        <span class="stat-value">{{ revenueThisMonth() | currency:'USD':'symbol':'1.2-2' }}</span>
+        <div class="stat-comparison">
+          <span class="trend-badge trend-positive">
+            &plus;{{ revenueMonthChangePercent() | number:'1.1-1' }}%
+          </span>
+          <span class="stat-note">vs previous month</span>
+        </div>
+      </div>
+      <div class="stat-icon icon-ice">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="1" x2="12" y2="23"></line>
+          <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 2. Orders This Month -->
+    <div class="stat-card">
+      <div class="stat-info">
+        <span class="stat-label">Orders This Month</span>
+        <span class="stat-value">{{ ordersThisMonth() }}</span>
+        <div class="stat-comparison">
+          <span class="trend-badge trend-positive">
+            &plus;{{ ordersMonthChangePercent() | number:'1.1-1' }}%
+          </span>
+          <span class="stat-note">vs previous month</span>
+        </div>
+      </div>
+      <div class="stat-icon icon-ice">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <path d="M16 10a4 4 0 0 1-8 0"></path>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 3. Active Products -->
+    <div class="stat-card">
+      <div class="stat-info">
+        <span class="stat-label">Active Products</span>
+        <span class="stat-value">{{ activeProductsCount() }}</span>
+        <span class="stat-note">Of {{ totalProductsCount() }} total catalog SKUs</span>
+      </div>
+      <div class="stat-icon icon-neutral">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+        </svg>
+      </div>
+    </div>
+
+    <!-- 4. Total Categories -->
+    <div class="stat-card">
+      <div class="stat-info">
+        <span class="stat-label">Total Categories</span>
+        <span class="stat-value">{{ totalCategoriesCount() }}</span>
+        <span class="stat-note">Active store departments</span>
+      </div>
+      <div class="stat-icon icon-neutral">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+          <polyline points="2 17 12 22 22 17"></polyline>
+          <polyline points="2 12 12 17 22 12"></polyline>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analytics Charts Grid -->
+  <div class="dashboard-charts-grid">
+    <!-- Chart One: Sales Performance -->
+    <section class="card chart-card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Sales Performance</h3>
+          <p class="card-subtitle">Store revenue trend over time</p>
+        </div>
+
+        <!-- Period Selector -->
+        <div class="period-selector" role="group" aria-label="Select sales period">
+          <button
+            type="button"
+            class="period-btn"
+            [class.active]="selectedPeriod() === '7d'"
+            (click)="setPeriod('7d')"
+          >
+            Last 7 days
+          </button>
+          <button
+            type="button"
+            class="period-btn"
+            [class.active]="selectedPeriod() === '30d'"
+            (click)="setPeriod('30d')"
+          >
+            Last 30 days
+          </button>
+          <button
+            type="button"
+            class="period-btn"
+            [class.active]="selectedPeriod() === '90d'"
+            (click)="setPeriod('90d')"
+          >
+            Last 90 days
+          </button>
+        </div>
+      </div>
+
+      <!-- Selected Period Summary Metrics -->
+      <div class="chart-summary-strip">
+        <div class="summary-metric">
+          <span class="metric-label">Period Revenue</span>
+          <div class="metric-value-group">
+            <span class="metric-value">{{ periodRevenue() | currency:'USD':'symbol':'1.2-2' }}</span>
+            <span class="trend-badge trend-positive">
+              &plus;{{ periodChangePercent() | number:'1.1-1' }}% {{ periodComparisonLabel() }}
+            </span>
+          </div>
+        </div>
+
+        <div class="summary-metric">
+          <span class="metric-label">Completed Orders</span>
+          <span class="metric-value-sm">{{ periodOrders() }} orders</span>
+        </div>
+      </div>
+
+      <!-- ECharts Line Chart -->
+      <div class="chart-body">
+        <div
+          echarts
+          [options]="salesPerformanceOptions()"
+          [autoResize]="true"
+          class="echart-box"
+        ></div>
+      </div>
+    </section>
+
+    <!-- Chart Two: Sales by Category -->
+    <section class="card chart-card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">Sales by Category</h3>
+          <p class="card-subtitle">Revenue contribution by product department</p>
+        </div>
+        <a routerLink="/categories" class="btn btn-outline btn-sm">View Categories</a>
+      </div>
+
+      <!-- ECharts Horizontal Bar Chart -->
+      <div class="chart-body">
+        <div
+          echarts
+          [options]="salesByCategoryOptions()"
+          [autoResize]="true"
+          class="echart-box echart-category"
+        ></div>
+      </div>
+
+      <!-- Category Breakdown List (Revenue, % Share, Units Sold) -->
+      <div class="category-breakdown-list">
+        @for (cat of categorySalesMetrics(); track cat.categoryId) {
+          <div class="breakdown-row">
+            <div class="breakdown-left">
+              <span class="breakdown-dot"></span>
+              <span class="breakdown-name">{{ cat.categoryName }}</span>
+              <span class="breakdown-units">{{ cat.unitsSold }} units</span>
+            </div>
+            <div class="breakdown-right">
+              <span class="breakdown-revenue">{{ cat.revenue | currency:'USD':'symbol':'1.2-2' }}</span>
+              <span class="breakdown-share">{{ cat.percentage | number:'1.1-1' }}%</span>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+  </div>
+</div>

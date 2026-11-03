@@ -1,0 +1,589 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 100dvh;
+  width: 100%;
+}
+
+.login-split-screen {
+  display: flex;
+  min-height: 100dvh;
+  width: 100%;
+  background-color: var(--color-surface);
+}
+
+/* ==========================================
+   Left Side — Brand Panel (Midnight Navy)
+   ========================================== */
+.brand-panel {
+  flex: 0 0 43%;
+  max-width: 620px;
+  background-color: #14243b;
+  color: #ffffff;
+  padding: 40px 48px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-right: 1px solid #223859;
+}
+
+.brand-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  .brand-logo-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-md);
+    background-color: #3974b9;
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .brand-identity-text {
+    display: flex;
+    flex-direction: column;
+
+    .brand-name {
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+    }
+
+    .brand-subtitle {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+  }
+}
+
+.brand-body {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+  margin: auto 0;
+  padding: 32px 0;
+}
+
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  .brand-headline {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+
+  .brand-description {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: #94a3b8;
+    max-width: 420px;
+  }
+}
+
+/* Subtle Decorative Retail Analytics Visual */
+.brand-analytics-preview {
+  background-color: #1c314f;
+  border: 1px solid #2a446b;
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 440px;
+}
+
+.preview-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  .preview-title-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: #3974b9;
+  }
+
+  .preview-title {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #eaf2fc;
+  }
+
+  .preview-tag {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background-color: #eaf2fc;
+    color: #14243b;
+  }
+}
+
+.preview-metrics-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+
+  .preview-metric {
+    background-color: #14243b;
+    border: 1px solid #223859;
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .metric-label {
+    font-size: 0.7rem;
+    font-weight: 500;
+    color: #94a3b8;
+  }
+
+  .metric-value {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #ffffff;
+  }
+
+  .metric-trend {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #eaf2fc;
+  }
+
+  .metric-sub {
+    font-size: 0.7rem;
+    color: #94a3b8;
+  }
+}
+
+.preview-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  .bar-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .bar-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.725rem;
+    color: #eaf2fc;
+    font-weight: 500;
+  }
+
+  .bar-track {
+    width: 100%;
+    height: 6px;
+    background-color: #14243b;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    background-color: #3974b9;
+    border-radius: 999px;
+  }
+}
+
+.brand-footer {
+  font-size: 0.775rem;
+  color: #94a3b8;
+}
+
+/* ==========================================
+   Right Side — Login Form Panel (White)
+   ========================================== */
+.login-form-panel {
+  flex: 1;
+  background-color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 24px;
+}
+
+.login-form-container {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.login-header {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  .login-title {
+    margin: 0;
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: #1e293b;
+    letter-spacing: -0.02em;
+  }
+
+  .login-subtitle {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #64748b;
+  }
+}
+
+.auth-error-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background-color: var(--color-error-bg);
+  border: 1px solid var(--color-error-border);
+  color: var(--color-error);
+  font-size: 0.825rem;
+  font-weight: 500;
+  line-height: 1.4;
+
+  svg {
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  .field-label {
+    font-size: 0.825rem;
+    font-weight: 600;
+    color: #1e293b;
+  }
+}
+
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  .input-icon {
+    position: absolute;
+    left: 12px;
+    color: #94a3b8;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+  }
+
+  .field-input {
+    width: 100%;
+    height: 42px;
+    padding: 0 12px 0 38px;
+    font-size: 0.875rem;
+    color: #1e293b;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: var(--radius-md);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+    &::placeholder {
+      color: #94a3b8;
+    }
+
+    &:focus {
+      outline: none;
+      border-color: #3974b9;
+      box-shadow: 0 0 0 3px rgba(57, 116, 185, 0.14);
+    }
+
+    &.has-trailing-btn {
+      padding-right: 40px;
+    }
+  }
+
+  &.has-error .field-input {
+    border-color: var(--color-error);
+
+    &:focus {
+      box-shadow: 0 0 0 3px rgba(220, 82, 82, 0.14);
+    }
+  }
+
+  .visibility-toggle-btn {
+    position: absolute;
+    right: 8px;
+    width: 30px;
+    height: 30px;
+    border: none;
+    background: transparent;
+    color: #64748b;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: color 0.15s ease, background-color 0.15s ease;
+
+    &:hover {
+      color: #1e293b;
+      background-color: #f0f3f8;
+    }
+  }
+}
+
+.field-error {
+  font-size: 0.775rem;
+  color: var(--color-error);
+  font-weight: 500;
+}
+
+.form-options-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.825rem;
+
+  .remember-me-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #64748b;
+    font-weight: 500;
+    cursor: pointer;
+    user-select: none;
+
+    .remember-checkbox {
+      width: 16px;
+      height: 16px;
+      accent-color: #3974b9;
+      cursor: pointer;
+    }
+  }
+
+  .forgot-password-link {
+    color: #3974b9;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+.forgot-password-info {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background-color: #eaf2fc;
+  border: 1px solid #c9ddf6;
+  color: #1e293b;
+  font-size: 0.775rem;
+  line-height: 1.45;
+}
+
+.sign-in-btn {
+  width: 100%;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background-color: #3974b9;
+  color: #ffffff;
+  border: 1px solid #3974b9;
+  border-radius: var(--radius-md);
+  font-size: 0.925rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+
+  &:hover:not([disabled]) {
+    background-color: #2c5e99;
+    border-color: #2c5e99;
+  }
+
+  &[disabled] {
+    opacity: 0.65;
+    cursor: not-allowed;
+  }
+
+  .btn-spinner {
+    width: 16px;
+    height: 16px;
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    border-top-color: #ffffff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Quick Demo Staff Credentials Box */
+.staff-demo-box {
+  background-color: #f6f8fc;
+  border: 1px solid #e2e8f0;
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .demo-box-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.75rem;
+
+    .demo-box-title {
+      font-weight: 600;
+      color: #64748b;
+    }
+
+    .demo-box-hint {
+      color: #94a3b8;
+    }
+  }
+
+  .demo-accounts-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .demo-account-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    padding: 7px 10px;
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    text-align: left;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+
+    &:hover {
+      border-color: #3974b9;
+      background-color: #eaf2fc;
+    }
+
+    .chip-role {
+      font-size: 0.725rem;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .chip-email {
+      font-size: 0.7rem;
+      color: #64748b;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+  }
+}
+
+.login-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 0.775rem;
+  color: #94a3b8;
+}
+
+/* ==========================================
+   Responsive Design (Tablet & Mobile)
+   ========================================== */
+@media (max-width: 1024px) {
+  .brand-panel {
+    flex: 0 0 40%;
+    padding: 32px 28px;
+  }
+
+  .brand-copy .brand-headline {
+    font-size: 1.65rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .login-split-screen {
+    flex-direction: column;
+  }
+
+  .brand-panel {
+    flex: 0 0 auto;
+    max-width: none;
+    width: 100%;
+    padding: 20px 24px;
+    border-right: none;
+    border-bottom: 1px solid #223859;
+  }
+
+  .brand-body,
+  .brand-footer {
+    display: none;
+  }
+
+  .login-form-panel {
+    flex: 1;
+    padding: 32px 20px;
+    align-items: flex-start;
+  }
+
+  .login-form-container {
+    margin: 0 auto;
+  }
+
+  .staff-demo-box .demo-accounts-list {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,263 @@
+<div class="login-split-screen">
+  <!-- Left Side: Brand Panel (Midnight Navy #14243B) -->
+  <aside class="brand-panel">
+    <!-- Top Brand Identity -->
+    <div class="brand-header">
+      <div class="brand-logo-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="6" width="20" height="12" rx="3" />
+          <path d="M6 12h4m-2-2v4" />
+          <line x1="15" y1="11" x2="15.01" y2="11" />
+          <line x1="18" y1="13" x2="18.01" y2="13" />
+        </svg>
+      </div>
+      <div class="brand-identity-text">
+        <span class="brand-name">GameStore</span>
+        <span class="brand-subtitle">Retail Management</span>
+      </div>
+    </div>
+
+    <!-- Main Brand Content -->
+    <div class="brand-body">
+      <div class="brand-copy">
+        <h1 class="brand-headline">Manage your store.<br />Play your game.</h1>
+        <p class="brand-description">
+          A smarter way to manage products, sales, and your gaming retail business.
+        </p>
+      </div>
+
+      <!-- Subtle Decorative Retail Analytics Visual -->
+      <div class="brand-analytics-preview" aria-hidden="true">
+        <div class="preview-card-header">
+          <div class="preview-title-group">
+            <span class="status-dot"></span>
+            <span class="preview-title">Store Performance Overview</span>
+          </div>
+          <span class="preview-tag">Live POS</span>
+        </div>
+
+        <div class="preview-metrics-row">
+          <div class="preview-metric">
+            <span class="metric-label">Monthly Revenue</span>
+            <span class="metric-value">$14,820.00</span>
+            <span class="metric-trend">+12.4% vs last month</span>
+          </div>
+          <div class="preview-metric">
+            <span class="metric-label">Active Catalog</span>
+            <span class="metric-value">142 SKUs</span>
+            <span class="metric-sub">6 Categories</span>
+          </div>
+        </div>
+
+        <div class="preview-bars">
+          <div class="bar-item">
+            <div class="bar-meta">
+              <span>PlayStation &amp; Consoles</span>
+              <span>44%</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: 78%"></div>
+            </div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-meta">
+              <span>Controllers &amp; Accessories</span>
+              <span>31%</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: 56%"></div>
+            </div>
+          </div>
+          <div class="bar-item">
+            <div class="bar-meta">
+              <span>Nintendo &amp; Digital Cards</span>
+              <span>25%</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width: 42%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Brand Footer -->
+    <div class="brand-footer">
+      <span>&copy; 2026 GameStore. Retail Management System.</span>
+    </div>
+  </aside>
+
+  <!-- Right Side: Login Form Panel (White #FFFFFF) -->
+  <main class="login-form-panel">
+    <div class="login-form-container">
+      <!-- Form Heading -->
+      <div class="login-header">
+        <h2 class="login-title">Welcome back</h2>
+        <p class="login-subtitle">Sign in to access your store dashboard.</p>
+      </div>
+
+      <!-- Authentication Error Banner -->
+      @if (authError()) {
+        <div class="auth-error-alert" role="alert">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+          <span>{{ authError() }}</span>
+        </div>
+      }
+
+      <!-- Login Reactive Form -->
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form" novalidate>
+        <!-- Email Address Field -->
+        <div class="form-field">
+          <label for="loginEmail" class="field-label">Email Address</label>
+          <div
+            class="input-wrapper"
+            [class.has-error]="emailControl.invalid && emailControl.touched"
+          >
+            <span class="input-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+              </svg>
+            </span>
+            <input
+              id="loginEmail"
+              type="email"
+              formControlName="email"
+              class="field-input"
+              placeholder="name@gamestore.com"
+              autocomplete="email"
+              (input)="authError.set('')"
+            />
+          </div>
+          @if (emailControl.touched && emailControl.hasError('required')) {
+            <span class="field-error">Email address is required.</span>
+          } @else if (emailControl.touched && emailControl.hasError('email')) {
+            <span class="field-error">Please enter a valid work email address.</span>
+          }
+        </div>
+
+        <!-- Password Field -->
+        <div class="form-field">
+          <label for="loginPassword" class="field-label">Password</label>
+          <div
+            class="input-wrapper"
+            [class.has-error]="passwordControl.invalid && passwordControl.touched"
+          >
+            <span class="input-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+              </svg>
+            </span>
+            <input
+              id="loginPassword"
+              [type]="showPassword() ? 'text' : 'password'"
+              formControlName="password"
+              class="field-input has-trailing-btn"
+              placeholder="Enter your password"
+              autocomplete="current-password"
+              (input)="authError.set('')"
+            />
+            <button
+              type="button"
+              class="visibility-toggle-btn"
+              (click)="togglePasswordVisibility()"
+              [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+              [title]="showPassword() ? 'Hide password' : 'Show password'"
+            >
+              @if (showPassword()) {
+                <!-- Eye Off Icon -->
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                  <line x1="1" y1="1" x2="23" y2="23"></line>
+                </svg>
+              } @else {
+                <!-- Eye Icon -->
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              }
+            </button>
+          </div>
+          @if (passwordControl.touched && passwordControl.hasError('required')) {
+            <span class="field-error">Password is required.</span>
+          }
+        </div>
+
+        <!-- Additional Controls: Remember Me & Forgot Password -->
+        <div class="form-options-row">
+          <label class="remember-me-label">
+            <input
+              type="checkbox"
+              formControlName="rememberMe"
+              class="remember-checkbox"
+            />
+            <span>Remember me</span>
+          </label>
+
+          <a
+            href="#forgot-password"
+            class="forgot-password-link"
+            (click)="onForgotPassword($event)"
+          >
+            Forgot password?
+          </a>
+        </div>
+
+        @if (forgotPasswordNotice()) {
+          <div class="forgot-password-info" role="status">
+            For security reasons, staff passwords are managed internally. Please contact your Store Administrator to reset your credentials.
+          </div>
+        }
+
+        <!-- Primary Action: Full-Width Royal Blue Sign In Button -->
+        <button
+          type="submit"
+          class="sign-in-btn"
+          [disabled]="isSubmitting()"
+        >
+          @if (isSubmitting()) {
+            <span class="btn-spinner" aria-hidden="true"></span>
+            <span>Signing in...</span>
+          } @else {
+            <span>Sign In</span>
+          }
+        </button>
+      </form>
+
+      <!-- Internal Development Quick-Fill Credentials -->
+      <div class="staff-demo-box">
+        <div class="demo-box-header">
+          <span class="demo-box-title">Demo Staff Credentials</span>
+          <span class="demo-box-hint">Click to fill</span>
+        </div>
+        <div class="demo-accounts-list">
+          @for (acc of demoAccounts; track acc.email) {
+            <button
+              type="button"
+              class="demo-account-chip"
+              (click)="fillDemoCredentials(acc)"
+            >
+              <span class="chip-role">{{ acc.role }}</span>
+              <span class="chip-email">{{ acc.email }}</span>
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Form Footer -->
+      <div class="login-footer">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        <span>Authorized store personnel only.</span>
+      </div>
+    </div>
+  </main>
+</div>

@@ -1,0 +1,47 @@
+<div class="admin-shell">
+  <!-- Desktop / Drawer Sidebar (240px Expanded or 72px Compact on Desktop) -->
+  <div
+    class="sidebar-wrapper"
+    [class.compact]="layoutService.isSidebarCollapsed()"
+    [class.drawer-open]="layoutService.isSidebarOpen()"
+    [class.sidebar-transitions-enabled]="sidebarTransitionsEnabled()"
+  >
+    <app-admin-sidebar />
+  </div>
+
+  <!-- Mobile/Tablet Drawer Backdrop -->
+  @if (layoutService.isSidebarOpen()) {
+    <div
+      class="sidebar-backdrop"
+      (click)="layoutService.closeSidebar()"
+      aria-label="Close navigation drawer"
+    ></div>
+  }
+
+  <!-- Main Application Wrapper (Starts directly at top — no global top navbar) -->
+  <div class="admin-main-wrapper">
+    <main class="admin-content-area">
+      <div class="page-content">
+        <!-- Minimal Mobile/Tablet Drawer Trigger (Visible only <= 1023px) -->
+        <div class="mobile-drawer-bar">
+          <button
+            type="button"
+            class="mobile-menu-trigger"
+            (click)="layoutService.toggleSidebar()"
+            title="Open navigation menu"
+            aria-label="Open navigation menu"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+            <span>Menu</span>
+          </button>
+        </div>
+
+        <router-outlet />
+      </div>
+    </main>
+  </div>
+</div>

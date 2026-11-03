@@ -1,0 +1,437 @@
+<div class="pos-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Point of Sale (POS)</h2>
+      <p class="page-subtitle">Select catalog items, calculate change, and complete register checkout.</p>
+    </div>
+  </div>
+
+  <div class="pos-layout">
+    <!-- Left Panel: Product Catalog -->
+    <section class="pos-catalog-panel">
+      <!-- Search & Category Filters -->
+      <div class="pos-filter-bar">
+        <div class="pos-search-wrapper">
+          <span class="search-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+          <input
+            type="text"
+            placeholder="Scan barcode, SKU, or search games & accessories..."
+            class="form-control pos-search-input"
+            [ngModel]="searchQuery()"
+            (ngModelChange)="searchQuery.set($event)"
+            autofocus
+          />
+        </div>
+
+        <div class="category-tabs">
+          <button
+            type="button"
+            class="cat-tab-btn"
+            [class.active]="selectedCategoryId() === ''"
+            (click)="selectedCategoryId.set('')"
+          >
+            All Items
+          </button>
+          @for (cat of categories(); track cat.id) {
+            <button
+              type="button"
+              class="cat-tab-btn"
+              [class.active]="selectedCategoryId() === cat.id"
+              (click)="selectedCategoryId.set(cat.id)"
+            >
+              {{ cat.name }}
+            </button>
+          }
+        </div>
+      </div>
+
+      <!-- Products Grid -->
+      <div class="pos-products-grid">
+        @for (prod of catalogProducts(); track prod.id) {
+          <div
+            class="pos-product-card"
+            (click)="addToCart(prod)"
+          >
+            <!-- Product Image Container -->
+            <div class="card-image-box">
+              <img
+                [src]="prod.imageUrl || fallbackImage"
+                [alt]="prod.name"
+                class="product-img"
+                loading="lazy"
+                (error)="handleImageError($event)"
+              />
+            </div>
+
+            <div class="card-content">
+              <div class="card-meta">
+                <span class="card-category">{{ prod.categoryName }}</span>
+                <code class="card-sku">{{ prod.sku }}</code>
+              </div>
+
+              <h4 class="card-name" [title]="prod.name">{{ prod.name }}</h4>
+
+              <div class="card-footer">
+                <span class="card-price">{{ prod.price | currency:'USD':'symbol':'1.2-2' }}</span>
+                <button
+                  type="button"
+                  class="add-item-btn"
+                  (click)="$event.stopPropagation(); addToCart(prod)"
+                  title="Add to cart"
+                >
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                  <span>Add</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        } @empty {
+          <div class="catalog-empty">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <p class="empty-title">No products match your search</p>
+            <p class="empty-desc">Try clearing your search query or selecting a different category tab.</p>
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- Right Panel: Shopping Cart & Register -->
+    <aside class="pos-cart-panel">
+      <div class="cart-header">
+        <div class="cart-title-group">
+          <h3 class="cart-title">Register Cart</h3>
+          <span class="cart-badge">{{ cartCount() }} {{ cartCount() === 1 ? 'item' : 'items' }}</span>
+        </div>
+        @if (cartItems().length > 0) {
+          <button
+            type="button"
+            class="clear-cart-btn"
+            (click)="confirmClearCart()"
+            title="Empty current cart"
+          >
+            Clear Cart
+          </button>
+        }
+      </div>
+
+      <!-- Scrollable Items List -->
+      <div class="cart-items-list">
+        @for (item of cartItems(); track item.product.id) {
+          <div class="cart-item-row">
+            <!-- Thumbnail Image -->
+            <div class="cart-item-thumb">
+              <img
+                [src]="item.product.imageUrl || fallbackImage"
+                [alt]="item.product.name"
+                class="thumb-img"
+                (error)="handleImageError($event)"
+              />
+            </div>
+
+            <div class="cart-item-main">
+              <div class="item-info">
+                <span class="item-name" [title]="item.product.name">{{ item.product.name }}</span>
+                <span class="item-unit-price">{{ item.unitPrice | currency:'USD':'symbol':'1.2-2' }} </span>
+              </div>
+
+              <div class="item-actions">
+                <!-- Quantity Controls -->
+                <div class="quantity-controller">
+                  <button
+                    type="button"
+                    class="qty-btn"
+                    (click)="decrementItem(item.product.id)"
+                    title="Decrease quantity"
+                    aria-label="Decrease quantity"
+                  >
+                    &minus;
+                  </button>
+                  <span class="qty-display">{{ item.quantity }}</span>
+                  <button
+                    type="button"
+                    class="qty-btn"
+                    (click)="incrementItem(item.product.id)"
+                    title="Increase quantity"
+                    aria-label="Increase quantity"
+                  >
+                    &plus;
+                  </button>
+                </div>
+
+                <!-- Line Subtotal -->
+                <span class="item-subtotal">{{ item.subtotal | currency:'USD':'symbol':'1.2-2' }}</span>
+
+                <!-- Remove Button -->
+                <button
+                  type="button"
+                  class="remove-btn"
+                  (click)="removeItem(item.product.id)"
+                  title="Remove item"
+                  aria-label="Remove item"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        } @empty {
+          <div class="cart-empty-state">
+            <div class="empty-cart-icon">
+              <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <circle cx="9" cy="21" r="1"></circle>
+                <circle cx="20" cy="21" r="1"></circle>
+                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+              </svg>
+            </div>
+            <p class="empty-title">Cart is empty</p>
+            <p class="empty-desc">Click items on the left catalog to add them to this sale transaction.</p>
+          </div>
+        }
+      </div>
+
+      <!-- Register Payment Summary (Fixed at Bottom) -->
+      <div class="cart-checkout-section">
+        <!-- Visually Grouped Subtotal, Payment Method & Prominent Total Due -->
+        <div class="checkout-totals-group">
+          <div class="summary-meta-row">
+            <div class="summary-line">
+              <span class="summary-label">Subtotal</span>
+              <span class="summary-value">{{ cartTotal() | currency:'USD':'symbol':'1.2-2' }}</span>
+            </div>
+            <div class="payment-method-bar">
+              <span class="method-label">Method:</span>
+              <span class="method-badge">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+                  <circle cx="12" cy="12" r="2"></circle>
+                </svg>
+                Cash
+              </span>
+            </div>
+          </div>
+
+          <div class="summary-line total-line">
+            <span class="total-label">Total Due</span>
+            <span class="total-value">{{ cartTotal() | currency:'USD':'symbol':'1.2-2' }}</span>
+          </div>
+        </div>
+
+        <!-- Quick Tender Buttons (Even 4-Column Row) -->
+        <div class="quick-tender-group">
+          <button
+            type="button"
+            class="tender-chip"
+            [disabled]="cartItems().length === 0"
+            (click)="setExactAmount()"
+            title="Set exact total amount"
+          >
+            Exact
+          </button>
+          <button
+            type="button"
+            class="tender-chip"
+            [disabled]="cartItems().length === 0"
+            (click)="setTenderAmount(50)"
+          >
+            $50
+          </button>
+          <button
+            type="button"
+            class="tender-chip"
+            [disabled]="cartItems().length === 0"
+            (click)="setTenderAmount(100)"
+          >
+            $100
+          </button>
+          <button
+            type="button"
+            class="tender-chip"
+            [disabled]="cartItems().length === 0"
+            (click)="setTenderAmount(200)"
+          >
+            $200
+          </button>
+        </div>
+
+        <!-- Cash Received Input & Change Due Display -->
+        <div class="tender-payment-grid">
+          <div class="tender-input-group">
+            <label for="cashReceived" class="tender-label">Amount Received ($)</label>
+            <div class="tender-input-wrapper">
+              <span class="currency-prefix">$</span>
+              <input
+                id="cashReceived"
+                type="number"
+                step="0.01"
+                min="0"
+                class="form-control tender-input"
+                placeholder="0.00"
+                [ngModel]="amountReceived()"
+                (ngModelChange)="amountReceived.set(+$event); tenderError.set('')"
+                [disabled]="cartItems().length === 0"
+              />
+            </div>
+          </div>
+
+          <div class="change-display-box" [class.has-change]="changeDue() > 0">
+            <span class="change-label">Change Due</span>
+            <span class="change-amount">{{ changeDue() | currency:'USD':'symbol':'1.2-2' }}</span>
+          </div>
+        </div>
+
+        <!-- Validation Error -->
+        @if (tenderError()) {
+          <div class="tender-error-banner">
+            {{ tenderError() }}
+          </div>
+        }
+
+        <!-- Complete Sale Action: Full-Width Royal Blue Primary Button -->
+        <button
+          type="button"
+          class="complete-sale-btn"
+          [disabled]="cartItems().length === 0 || !isPaymentSufficient()"
+          (click)="completeSale()"
+        >
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+          Complete Sale
+        </button>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- Receipt Modal -->
+@if (isReceiptModalOpen() && lastCompletedSale(); as sale) {
+  <div class="modal-backdrop" (click)="closeReceiptModal()">
+    <div class="modal-window receipt-modal" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3 class="modal-title">Sale Complete & Receipt</h3>
+        <button type="button" class="close-btn" (click)="closeReceiptModal()">&times;</button>
+      </div>
+
+      <div class="modal-body printable-receipt-area">
+        <div class="receipt-paper">
+          <div class="receipt-header">
+            <h2 class="receipt-store-name">GAMESTORE</h2>
+            <p class="receipt-store-sub">Physical Retail System &mdash; Branch #01</p>
+            <p class="receipt-meta">Sale Ref: <strong>{{ sale.id }}</strong></p>
+            <p class="receipt-meta">Date: {{ sale.date }}</p>
+            <p class="receipt-meta">Cashier: {{ sale.cashier }}</p>
+          </div>
+
+          <div class="receipt-divider"></div>
+
+          <table class="receipt-table">
+            <thead>
+              <tr>
+                <th class="text-left">Item</th>
+                <th class="text-center">Qty</th>
+                <th class="text-right">Price</th>
+                <th class="text-right">Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of sale.items; track item.productId) {
+                <tr>
+                  <td class="text-left">{{ item.productName }}</td>
+                  <td class="text-center">{{ item.quantity }}</td>
+                  <td class="text-right">{{ item.unitPrice | currency:'USD':'symbol':'1.2-2' }}</td>
+                  <td class="text-right">{{ item.subtotal | currency:'USD':'symbol':'1.2-2' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+
+          <div class="receipt-divider"></div>
+
+          <div class="receipt-totals">
+            <div class="receipt-line">
+              <span>Subtotal:</span>
+              <span>{{ sale.subtotal | currency:'USD':'symbol':'1.2-2' }}</span>
+            </div>
+            <div class="receipt-line total-bold">
+              <span>TOTAL DUE:</span>
+              <span>{{ sale.total | currency:'USD':'symbol':'1.2-2' }}</span>
+            </div>
+            <div class="receipt-line">
+              <span>Cash Tendered:</span>
+              <span>{{ sale.amountReceived | currency:'USD':'symbol':'1.2-2' }}</span>
+            </div>
+            <div class="receipt-line">
+              <span>Change Due:</span>
+              <span>{{ sale.change | currency:'USD':'symbol':'1.2-2' }}</span>
+            </div>
+            <div class="receipt-line">
+              <span>Payment Method:</span>
+              <span>{{ sale.paymentMethod }}</span>
+            </div>
+          </div>
+
+          <div class="receipt-footer">
+            <p>Thank you for shopping at GameStore!</p>
+            <p>Retain receipt for returns within 14 days.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeReceiptModal()">
+          Close
+        </button>
+        <button type="button" class="btn btn-outline" (click)="printReceipt()">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          Print Receipt
+        </button>
+        <button type="button" class="btn btn-primary" (click)="closeReceiptModal()">
+          New Sale
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+<!-- Clear Cart Confirmation Modal -->
+<app-confirm-dialog
+  [visible]="showClearCartConfirm()"
+  title="Clear Current Cart?"
+  message="Are you sure you want to remove all items from this cart? This action cannot be undone."
+  confirmText="Clear Cart"
+  cancelText="Keep Items"
+  variant="danger"
+  (confirmed)="clearCart()"
+  (cancelled)="cancelClearCart()"
+/>
+
+<!-- Leave POS Page With Active Cart Confirmation Modal -->
+<app-confirm-dialog
+  [visible]="showLeavePageConfirm()"
+  title="Leave POS Register?"
+  message="You have items in the current register cart. Are you sure you want to leave and discard the active transaction?"
+  confirmText="Discard & Leave"
+  cancelText="Stay on POS"
+  variant="danger"
+  (confirmed)="confirmLeavePage()"
+  (cancelled)="cancelLeavePage()"
+/>

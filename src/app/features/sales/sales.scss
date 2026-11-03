@@ -1,0 +1,211 @@
+:host {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.sales-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+  min-width: 0;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+
+  .page-title {
+    font-size: 1.45rem;
+    font-weight: 700;
+    margin: 0;
+    color: var(--color-text-primary);
+  }
+
+  .page-subtitle {
+    margin: 4px 0 0 0;
+    color: var(--color-text-secondary);
+    font-size: 0.875rem;
+  }
+}
+
+.filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  background-color: var(--color-surface);
+  padding: 14px 18px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
+  width: 100%;
+}
+
+.filter-group-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 280px;
+
+  .search-wrapper {
+    position: relative;
+    flex: 1;
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--color-text-muted);
+      display: flex;
+      align-items: center;
+    }
+
+    .filter-input {
+      width: 100%;
+      padding-left: 36px;
+    }
+  }
+
+  .date-input {
+    width: 200px;
+  }
+}
+
+.filter-select-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  .select-field {
+    min-width: 150px;
+  }
+}
+
+.card {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  width: 100%;
+}
+
+.border-rounded {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.clickable-row {
+  cursor: pointer;
+}
+
+.font-mono { font-family: monospace; }
+.font-medium { font-weight: 500; }
+.font-bold { font-weight: 700; }
+.font-lg { font-size: 1.05rem; }
+
+.text-navy { color: var(--color-brand-primary); }
+.text-success { color: var(--color-success); }
+.text-main { color: var(--color-text-primary); }
+.text-muted { color: var(--color-text-secondary); }
+.text-center { text-align: center; }
+.text-right { text-align: right; }
+.text-left { text-align: left; }
+
+.count-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  background-color: var(--color-brand-light);
+  color: var(--color-brand-primary);
+  border: 1px solid var(--color-brand-light-border);
+  border-radius: var(--radius-pill);
+  font-weight: 600;
+  font-size: 0.75rem;
+}
+
+.payment-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background-color: var(--color-surface-subtle);
+  border: 1px solid var(--color-border);
+  padding: 3px 8px;
+  border-radius: var(--radius-sm);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+
+.actions-cell {
+  white-space: nowrap;
+}
+
+.empty-state {
+  padding: 48px 20px;
+  text-align: center;
+  color: var(--color-text-muted);
+
+  .empty-title {
+    font-weight: 600;
+    font-size: 1rem;
+    color: var(--color-text-primary);
+    margin: 12px 0 4px 0;
+  }
+
+  .empty-subtitle {
+    font-size: 0.85rem;
+    color: var(--color-text-secondary);
+    margin: 0 0 16px 0;
+  }
+}
+
+.modal-meta-subtitle {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.775rem;
+  color: var(--color-text-secondary);
+}
+
+.detail-overview-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 12px;
+}
+
+.overview-box {
+  background-color: var(--color-background);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  .box-label {
+    font-size: 0.72rem;
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  .box-value {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--color-text-primary);
+  }
+}
+
+.section-heading {
+  margin: 4px 0 0 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}

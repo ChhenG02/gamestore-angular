@@ -1,0 +1,502 @@
+<div class="products-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Products</h2>
+      <p class="page-subtitle">Manage store games, consoles, controllers, and gaming accessories.</p>
+    </div>
+    <button type="button" class="btn btn-primary" (click)="openAddModal()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      Add Product
+    </button>
+  </div>
+
+  <!-- Feedback Banner -->
+  @if (feedbackMessage(); as feedback) {
+    <div class="feedback-banner" [class.feedback-success]="feedback.type === 'success'" [class.feedback-error]="feedback.type === 'error'">
+      <span class="feedback-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="20 6 9 17 4 12"></polyline>
+        </svg>
+      </span>
+      <span>{{ feedback.text }}</span>
+    </div>
+  }
+
+  <!-- Search & Filter Controls -->
+  <div class="filter-bar">
+    <div class="filter-search">
+      <span class="filter-search-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </span>
+      <input
+        type="text"
+        placeholder="Search by title or SKU..."
+        class="form-control search-field"
+        [ngModel]="searchQuery()"
+        (ngModelChange)="onSearchChange($event)"
+      />
+    </div>
+
+    <div class="filter-select-group">
+      <select
+        class="form-control select-field"
+        [ngModel]="selectedCategoryId()"
+        (ngModelChange)="onCategoryFilterChange($event)"
+      >
+        <option value="">All Categories</option>
+        @for (cat of categories(); track cat.id) {
+          <option [value]="cat.id">{{ cat.name }}</option>
+        }
+      </select>
+
+      <select
+        class="form-control select-field"
+        [ngModel]="selectedStatus()"
+        (ngModelChange)="onStatusFilterChange($event)"
+      >
+        <option value="all">All Statuses</option>
+        <option value="active">Active Only</option>
+        <option value="inactive">Inactive Only</option>
+      </select>
+
+      @if (searchQuery() || selectedCategoryId() || selectedStatus() !== 'all') {
+        <button type="button" class="btn btn-secondary btn-sm" (click)="clearFilters()">
+          Clear Filters
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Products Table Card -->
+  <div class="card">
+    <div class="table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th class="sku-column">SKU</th>
+            <th>Category</th>
+            <th class="text-right">Selling Price</th>
+            <th>Status</th>
+            <th class="text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (prod of paginatedProducts(); track prod.id) {
+            <tr>
+              <td>
+                <div class="product-info-cell">
+                  <!-- Thumbnail Image -->
+                  <div class="product-thumb" (click)="openDetailModal(prod)" title="View Product Details">
+                    <img
+                      [src]="prod.imageUrl || fallbackImage"
+                      [alt]="prod.name"
+                      class="thumb-img"
+                      loading="lazy"
+                      (error)="handleImageError($event)"
+                    />
+                  </div>
+                  <div class="product-details">
+                    <button type="button" class="product-name-link" (click)="openDetailModal(prod)">
+                      {{ prod.name }}
+                    </button>
+                    @if (prod.description) {
+                      <span class="product-desc-snippet">{{ prod.description }}</span>
+                    }
+                  </div>
+                </div>
+              </td>
+              <td class="sku-column">
+                <span class="sku-text">{{ prod.sku }}</span>
+              </td>
+              <td>
+                <span class="category-badge">{{ prod.categoryName }}</span>
+              </td>
+              <td class="font-bold text-main text-right">
+                {{ prod.price | currency:'USD':'symbol':'1.2-2' }}
+              </td>
+              <td>
+                <button
+                  type="button"
+                  class="badge-status-btn"
+                  [class.badge-active]="prod.status === 'active'"
+                  [class.badge-inactive]="prod.status === 'inactive'"
+                  (click)="toggleStatus(prod)"
+                  title="Click to toggle status"
+                >
+                  <span class="status-dot"></span>
+                  {{ prod.status }}
+                </button>
+              </td>
+              <td class="text-right actions-cell">
+                <button
+                  type="button"
+                  class="btn-action view-btn"
+                  (click)="openDetailModal(prod)"
+                  title="View Product Details"
+                  aria-label="View Product Details"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  class="btn-action edit-btn"
+                  (click)="openEditModal(prod)"
+                  title="Edit Product"
+                  aria-label="Edit Product"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  class="btn-action delete-btn"
+                  (click)="promptDelete(prod)"
+                  title="Delete Product"
+                  aria-label="Delete Product"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6">
+                <div class="empty-state">
+                  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                  </svg>
+                  <p class="empty-title">No products match your criteria</p>
+                  <p class="empty-subtitle">Try adjusting your filters or search keywords.</p>
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="clearFilters()">Reset Filters</button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination Bar -->
+    @if (totalItems() > 0) {
+      <div class="pagination-bar">
+        <div class="pagination-info">
+          <span>
+            Showing <strong>{{ rangeStart() }}&ndash;{{ rangeEnd() }}</strong> of <strong>{{ totalItems() }}</strong> products
+          </span>
+          <label class="page-size-label">
+            Rows per page:
+            <select
+              class="page-size-select"
+              [ngModel]="pageSize()"
+              (ngModelChange)="onPageSizeChange($event)"
+            >
+              @for (opt of pageSizeOptions; track opt) {
+                <option [value]="opt">{{ opt }}</option>
+              }
+            </select>
+          </label>
+        </div>
+
+        <div class="pagination-controls">
+          <button
+            type="button"
+            class="page-btn"
+            [disabled]="safeCurrentPage() === 1"
+            (click)="prevPage()"
+            aria-label="Previous page"
+          >
+            Prev
+          </button>
+
+          @for (page of pageNumbers(); track page) {
+            <button
+              type="button"
+              class="page-btn"
+              [class.active]="page === safeCurrentPage()"
+              (click)="goToPage(page)"
+            >
+              {{ page }}
+            </button>
+          }
+
+          <button
+            type="button"
+            class="page-btn"
+            [disabled]="safeCurrentPage() === totalPages()"
+            (click)="nextPage()"
+            aria-label="Next page"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Product Details Modal -->
+  @if (isDetailModalOpen() && selectedProduct(); as prod) {
+    <div class="modal-backdrop" (click)="closeDetailModal()">
+      <div class="modal-window modal-lg" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3 class="modal-title">Product Details</h3>
+          <button type="button" class="close-btn" (click)="closeDetailModal()">&times;</button>
+        </div>
+
+        <div class="modal-body">
+          <div class="detail-hero">
+            <div class="detail-image-box">
+              <img
+                [src]="prod.imageUrl || fallbackImage"
+                [alt]="prod.name"
+                class="detail-img"
+                (error)="handleImageError($event)"
+              />
+            </div>
+
+            <div class="detail-summary">
+              <div class="detail-badges">
+                <span class="category-badge">{{ prod.categoryName }}</span>
+                <span
+                  class="badge-status-btn"
+                  [class.badge-active]="prod.status === 'active'"
+                  [class.badge-inactive]="prod.status === 'inactive'"
+                >
+                  <span class="status-dot"></span>
+                  {{ prod.status }}
+                </span>
+              </div>
+
+              <h4 class="detail-product-title">{{ prod.name }}</h4>
+
+              <div class="detail-price-box">
+                <span class="price-label">Retail Selling Price</span>
+                <span class="price-amount">{{ prod.price | currency:'USD':'symbol':'1.2-2' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-meta-grid">
+            <div class="meta-item">
+              <span class="meta-label">SKU Code</span>
+              <code class="sku-code">{{ prod.sku }}</code>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Product ID</span>
+              <code class="sku-code">{{ prod.id }}</code>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">POS Availability</span>
+              <span class="meta-value">
+                {{ prod.status === 'active' ? 'Available for Checkout' : 'Hidden from POS Register' }}
+              </span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Sales History</span>
+              <span class="meta-value">
+                {{ isSelectedProductInSales() ? 'Referenced in completed sales' : 'No recorded sales yet' }}
+              </span>
+            </div>
+          </div>
+
+          <div class="detail-section">
+            <span class="meta-label">Product Description</span>
+            <p class="detail-description">
+              {{ prod.description || 'No description provided for this product.' }}
+            </p>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeDetailModal()">Close</button>
+          <button type="button" class="btn btn-primary" (click)="editFromDetail(prod)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+            </svg>
+            Edit Product
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Create / Edit Product Modal -->
+  @if (isModalOpen()) {
+    <div class="modal-backdrop" (click)="closeModal()">
+      <div class="modal-window modal-lg" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3 class="modal-title">{{ isEditing() ? 'Edit Product' : 'Add New Product' }}</h3>
+          <button type="button" class="close-btn" (click)="closeModal()">&times;</button>
+        </div>
+
+        <div class="modal-body">
+          @if (formError) {
+            <div class="form-error-banner">
+              {{ formError }}
+            </div>
+          }
+
+          <!-- Live Product Image & Summary Preview -->
+          <div class="form-image-preview-card">
+            <div class="preview-image-box">
+              <img
+                [src]="formImageUrl.trim() || fallbackImage"
+                [alt]="formName || 'Product preview'"
+                class="preview-img"
+                (error)="handleImageError($event)"
+              />
+            </div>
+            <div class="preview-info">
+              <span class="preview-tag">Live Image Preview</span>
+              <span class="preview-title">{{ formName.trim() || 'Untitled Product' }}</span>
+              <div class="preview-meta">
+                <span class="sku-text">{{ formSku.trim() || 'SKU-CODE' }}</span>
+                @if (formPrice !== null && formPrice > 0) {
+                  <span class="preview-price">{{ formPrice | currency:'USD':'symbol':'1.2-2' }}</span>
+                }
+              </div>
+              <span class="preview-hint">
+                {{ formImageUrl.trim() ? 'Previewing provided public image URL.' : 'Using default fallback image until a public image URL is entered below.' }}
+              </span>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group full-width">
+              <label for="prodName" class="form-label">Product Name <span class="required">*</span></label>
+              <input
+                id="prodName"
+                type="text"
+                class="form-control"
+                placeholder="e.g. God of War Ragnarök"
+                [(ngModel)]="formName"
+                autofocus
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="prodSku" class="form-label">SKU (Unique Item Code) <span class="required">*</span></label>
+              <input
+                id="prodSku"
+                type="text"
+                class="form-control font-mono"
+                placeholder="e.g. PS5-GOW-01"
+                [(ngModel)]="formSku"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="prodCategory" class="form-label">Category <span class="required">*</span></label>
+              <select id="prodCategory" class="form-control" [(ngModel)]="formCategoryId">
+                @for (cat of categories(); track cat.id) {
+                  <option [value]="cat.id">{{ cat.name }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label for="prodPrice" class="form-label">Selling Price ($ USD) <span class="required">*</span></label>
+              <input
+                id="prodPrice"
+                type="number"
+                step="0.01"
+                min="0.01"
+                class="form-control"
+                placeholder="69.99"
+                [(ngModel)]="formPrice"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="prodStatus" class="form-label">Status <span class="required">*</span></label>
+              <select id="prodStatus" class="form-control" [(ngModel)]="formStatus">
+                <option value="active">Active (Available for POS checkout)</option>
+                <option value="inactive">Inactive (Hidden from POS)</option>
+              </select>
+            </div>
+
+            <div class="form-group full-width">
+              <label for="prodImgUrl" class="form-label">Product Image URL (Public direct link)</label>
+              <input
+                id="prodImgUrl"
+                type="url"
+                class="form-control"
+                placeholder="https://upload.wikimedia.org/.../cover.jpg"
+                [(ngModel)]="formImageUrl"
+              />
+              <span class="field-hint">Accepts standard public image URLs. Uses built-in fallback if omitted or offline.</span>
+            </div>
+
+            <div class="form-group full-width">
+              <label for="prodDesc" class="form-label">Description (Optional)</label>
+              <textarea
+                id="prodDesc"
+                rows="2"
+                class="form-control"
+                placeholder="Brief description of product features..."
+                [(ngModel)]="formDescription"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+          <button type="button" class="btn btn-primary" (click)="saveProduct()">
+            {{ isEditing() ? 'Update Product' : 'Save Product' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Delete Confirmation Modal -->
+  <app-confirm-dialog
+    [visible]="isDeleteModalOpen() && productToDelete() !== null"
+    title="Delete Product?"
+    [message]="deleteConfirmMessage()"
+    [confirmText]="isProductReferencedInSales() ? 'Deactivate Product' : 'Confirm Delete'"
+    cancelText="Cancel"
+    variant="danger"
+    (confirmed)="confirmDelete()"
+    (cancelled)="closeDeleteModal()"
+  >
+    @if (productToDelete()) {
+      @if (isProductReferencedInSales()) {
+        <div class="warning-box" style="text-align: left; margin-top: 8px;">
+          <div class="warning-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+            </svg>
+            <span>Product Referenced in Sales History</span>
+          </div>
+          <p class="warning-desc">
+            This item has already been purchased in completed store transactions.
+            To protect historical accounting records, clicking confirm will <strong>deactivate</strong> the product instead of erasing it, preventing it from appearing in new POS sales.
+          </p>
+        </div>
+      } @else {
+        <p class="text-secondary text-sm" style="margin: 4px 0 0;">
+          This product has never been sold and will be permanently removed from the catalog.
+        </p>
+      }
+    }
+  </app-confirm-dialog>
+</div>

@@ -1,0 +1,401 @@
+<div class="sales-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Sales History</h2>
+      @if (authService.isCashier()) {
+        <p class="page-subtitle">
+          Showing transactions recorded by <strong>{{ authService.currentUser()?.name }}</strong>.
+        </p>
+      } @else {
+        <p class="page-subtitle">Review store transactions, cashier logs, and historical receipts.</p>
+      }
+    </div>
+  </div>
+
+  <!-- Search and Filters Bar -->
+  <div class="filter-bar">
+    <div class="filter-group-main">
+      <div class="search-wrapper">
+        <span class="search-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </span>
+        <input
+          type="text"
+          placeholder="Search by Sale ID (e.g. GS-2026-1001)..."
+          class="form-control filter-input"
+          [ngModel]="searchSaleId()"
+          (ngModelChange)="onSearchSaleIdChange($event)"
+        />
+      </div>
+
+      <input
+        type="text"
+        placeholder="Filter date (e.g. 2026-11-03)..."
+        class="form-control date-input"
+        [ngModel]="filterDate()"
+        (ngModelChange)="onFilterDateChange($event)"
+      />
+    </div>
+
+    <div class="filter-select-group">
+      @if (authService.isAdmin()) {
+        <select
+          class="form-control select-field"
+          [ngModel]="filterCashier()"
+          (ngModelChange)="onFilterCashierChange($event)"
+        >
+          <option value="">All Cashiers</option>
+          @for (cashier of cashiersList(); track cashier) {
+            <option [value]="cashier">{{ cashier }}</option>
+          }
+        </select>
+      }
+
+      <select
+        class="form-control select-field"
+        [ngModel]="filterStatus()"
+        (ngModelChange)="onFilterStatusChange($event)"
+      >
+        <option value="all">All Statuses</option>
+        <option value="Completed">Completed</option>
+        <option value="Refunded">Refunded</option>
+        <option value="Cancelled">Cancelled</option>
+      </select>
+
+      @if (searchSaleId() || filterDate() || filterCashier() || filterStatus() !== 'all') {
+        <button type="button" class="btn btn-secondary btn-sm" (click)="clearFilters()">
+          Clear Filters
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Sales Table Card -->
+  <div class="card">
+    <div class="table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Sale ID</th>
+            <th>Date & Time</th>
+            <th>Cashier</th>
+            <th class="text-center">Items</th>
+            <th class="text-right">Total Amount</th>
+            <th>Payment</th>
+            <th>Status</th>
+            <th class="text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (sale of paginatedSales(); track sale.id) {
+            <tr (click)="viewDetails(sale)" class="clickable-row">
+              <td class="font-mono text-navy font-bold">
+                {{ sale.id }}
+              </td>
+              <td class="text-muted">{{ sale.date }}</td>
+              <td>{{ sale.cashier }}</td>
+              <td class="text-center">
+                <span class="count-badge">{{ sale.itemCount }}</span>
+              </td>
+              <td class="font-bold text-navy text-right">
+                {{ sale.total | currency:'USD':'symbol':'1.2-2' }}
+              </td>
+              <td>
+                <span class="payment-tag">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="6" width="20" height="12" rx="2"></rect>
+                    <circle cx="12" cy="12" r="2"></circle>
+                  </svg>
+                  {{ sale.paymentMethod }}
+                </span>
+              </td>
+              <td>
+                <span class="status-badge" [class.status-completed]="sale.status === 'Completed'">
+                  {{ sale.status }}
+                </span>
+              </td>
+              <td class="text-right actions-cell" (click)="$event.stopPropagation()">
+                <button
+                  type="button"
+                  class="btn-action view-btn"
+                  (click)="viewDetails(sale)"
+                  title="View Sale Details"
+                  aria-label="View Sale Details"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  class="btn-action print-btn"
+                  (click)="openReceiptModal(sale)"
+                  title="Print Thermal Receipt"
+                  aria-label="Print Thermal Receipt"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                    <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                    <rect x="6" y="14" width="12" height="8"></rect>
+                  </svg>
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="8">
+                <div class="empty-state">
+                  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                  </svg>
+                  <p class="empty-title">No transactions match your search</p>
+                  <p class="empty-subtitle">Check your date or ID filter, or complete new sales from the POS terminal.</p>
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="clearFilters()">
+                    Reset Filters
+                  </button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination Bar -->
+    @if (totalItems() > 0) {
+      <div class="pagination-bar">
+        <div class="pagination-info">
+          <span>
+            Showing <strong>{{ rangeStart() }}&ndash;{{ rangeEnd() }}</strong> of <strong>{{ totalItems() }}</strong> transactions
+          </span>
+          <label class="page-size-label">
+            Rows per page:
+            <select
+              class="page-size-select"
+              [ngModel]="pageSize()"
+              (ngModelChange)="onPageSizeChange($event)"
+            >
+              @for (opt of pageSizeOptions; track opt) {
+                <option [value]="opt">{{ opt }}</option>
+              }
+            </select>
+          </label>
+        </div>
+
+        <div class="pagination-controls">
+          <button
+            type="button"
+            class="page-btn"
+            [disabled]="safeCurrentPage() === 1"
+            (click)="prevPage()"
+            aria-label="Previous page"
+          >
+            Prev
+          </button>
+
+          @for (page of pageNumbers(); track page) {
+            <button
+              type="button"
+              class="page-btn"
+              [class.active]="page === safeCurrentPage()"
+              (click)="goToPage(page)"
+            >
+              {{ page }}
+            </button>
+          }
+
+          <button
+            type="button"
+            class="page-btn"
+            [disabled]="safeCurrentPage() === totalPages()"
+            (click)="nextPage()"
+            aria-label="Next page"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Sale Details Modal -->
+  @if (isDetailModalOpen() && selectedSale(); as sale) {
+    <div class="modal-backdrop" (click)="closeDetailModal()">
+      <div class="modal-window modal-lg" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div>
+            <h3 class="modal-title">Sale Reference: {{ sale.id }}</h3>
+            <span class="modal-meta-subtitle">{{ sale.date }} &bull; Cashier: {{ sale.cashier }}</span>
+          </div>
+          <button type="button" class="close-btn" (click)="closeDetailModal()">&times;</button>
+        </div>
+
+        <div class="modal-body">
+          <!-- Overview Cards -->
+          <div class="detail-overview-grid">
+            <div class="overview-box">
+              <span class="box-label">Payment Method</span>
+              <span class="box-value">{{ sale.paymentMethod }}</span>
+            </div>
+            <div class="overview-box">
+              <span class="box-label">Amount Received</span>
+              <span class="box-value">{{ sale.amountReceived | currency:'USD':'symbol':'1.2-2' }}</span>
+            </div>
+            <div class="overview-box">
+              <span class="box-label">Change Given</span>
+              <span class="box-value text-success">{{ sale.change | currency:'USD':'symbol':'1.2-2' }}</span>
+            </div>
+            <div class="overview-box">
+              <span class="box-label">Status</span>
+              <span class="box-value">
+                <span class="status-badge status-completed">{{ sale.status }}</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Itemized Products Table -->
+          <h4 class="section-heading">Purchased Items Snapshot</h4>
+          <div class="table-container border-rounded">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>SKU</th>
+                  <th class="text-center">Qty</th>
+                  <th class="text-right">Unit Price</th>
+                  <th class="text-right">Subtotal</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of sale.items; track item.productId) {
+                  <tr>
+                    <td class="font-medium text-main">{{ item.productName }}</td>
+                    <td><code class="sku-code">{{ item.sku }}</code></td>
+                    <td class="text-center">{{ item.quantity }}</td>
+                    <td class="text-right">{{ item.unitPrice | currency:'USD':'symbol':'1.2-2' }}</td>
+                    <td class="text-right font-bold text-navy">{{ item.subtotal | currency:'USD':'symbol':'1.2-2' }}</td>
+                  </tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="4" class="text-right font-bold">Total:</td>
+                  <td class="text-right font-bold text-navy font-lg">
+                    {{ sale.total | currency:'USD':'symbol':'1.2-2' }}
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeDetailModal()">Close</button>
+          <button type="button" class="btn btn-primary" (click)="openReceiptModal(sale)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+            Print Receipt
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Thermal Receipt Modal -->
+  @if (isReceiptModalOpen() && selectedSale(); as sale) {
+    <div class="modal-backdrop" (click)="closeReceiptModal()">
+      <div class="modal-window receipt-modal" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3 class="modal-title">Receipt: {{ sale.id }}</h3>
+          <button type="button" class="close-btn" (click)="closeReceiptModal()">&times;</button>
+        </div>
+
+        <div class="modal-body printable-receipt-area">
+          <div class="receipt-paper">
+            <div class="receipt-header">
+              <h2 class="receipt-store-name">GAMESTORE</h2>
+              <p class="receipt-store-sub">Physical Retail System &mdash; Branch #01</p>
+              <p class="receipt-meta">Sale Ref: <strong>{{ sale.id }}</strong></p>
+              <p class="receipt-meta">Date: {{ sale.date }}</p>
+              <p class="receipt-meta">Cashier: {{ sale.cashier }}</p>
+            </div>
+
+            <div class="receipt-divider"></div>
+
+            <table class="receipt-table">
+              <thead>
+                <tr>
+                  <th class="text-left">Item</th>
+                  <th class="text-center">Qty</th>
+                  <th class="text-right">Price</th>
+                  <th class="text-right">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (item of sale.items; track item.productId) {
+                  <tr>
+                    <td class="text-left">{{ item.productName }}</td>
+                    <td class="text-center">{{ item.quantity }}</td>
+                    <td class="text-right">{{ item.unitPrice | currency:'USD':'symbol':'1.2-2' }}</td>
+                    <td class="text-right">{{ item.subtotal | currency:'USD':'symbol':'1.2-2' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+
+            <div class="receipt-divider"></div>
+
+            <div class="receipt-totals">
+              <div class="receipt-line">
+                <span>Subtotal:</span>
+                <span>{{ sale.subtotal | currency:'USD':'symbol':'1.2-2' }}</span>
+              </div>
+              <div class="receipt-line total-bold">
+                <span>TOTAL DUE:</span>
+                <span>{{ sale.total | currency:'USD':'symbol':'1.2-2' }}</span>
+              </div>
+              <div class="receipt-line">
+                <span>Cash Tendered:</span>
+                <span>{{ sale.amountReceived | currency:'USD':'symbol':'1.2-2' }}</span>
+              </div>
+              <div class="receipt-line">
+                <span>Change Due:</span>
+                <span>{{ sale.change | currency:'USD':'symbol':'1.2-2' }}</span>
+              </div>
+              <div class="receipt-line">
+                <span>Payment Method:</span>
+                <span>{{ sale.paymentMethod }}</span>
+              </div>
+            </div>
+
+            <div class="receipt-footer">
+              <p>Thank you for shopping at GameStore!</p>
+              <p>Retain receipt for returns within 14 days.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeReceiptModal()">Close</button>
+          <button type="button" class="btn btn-primary" (click)="printReceipt()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+            Print Receipt
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

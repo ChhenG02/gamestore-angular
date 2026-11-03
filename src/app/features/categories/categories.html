@@ -1,0 +1,366 @@
+<div class="categories-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Categories</h2>
+      <p class="page-subtitle">Manage your product categories and organize catalog departments.</p>
+    </div>
+    <button type="button" class="btn btn-primary" (click)="openAddModal()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      Add Category
+    </button>
+  </div>
+
+  <!-- Feedback Banner -->
+  @if (feedbackMessage(); as feedback) {
+    <div class="feedback-banner" [class.feedback-success]="feedback.type === 'success'" [class.feedback-error]="feedback.type === 'error'">
+      <span class="feedback-icon">
+        @if (feedback.type === 'success') {
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        } @else {
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+        }
+      </span>
+      <span>{{ feedback.text }}</span>
+    </div>
+  }
+
+  <!-- Categories Table Card -->
+  <div class="card">
+    <div class="table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Category Name</th>
+            <th>Description</th>
+            <th class="text-center">Products Count</th>
+            <th>Status</th>
+            <th class="text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (cat of paginatedCategories(); track cat.id) {
+            <tr>
+              <td>
+                <button type="button" class="category-name-link" (click)="openDetailModal(cat)">
+                  {{ cat.name }}
+                </button>
+              </td>
+              <td class="text-secondary text-desc">{{ cat.description || '—' }}</td>
+              <td class="text-center">
+                <span class="count-pill">{{ cat.productCount }} {{ cat.productCount === 1 ? 'item' : 'items' }}</span>
+              </td>
+              <td>
+                <span class="badge" [class.badge-active]="cat.status === 'active'" [class.badge-inactive]="cat.status === 'inactive'">
+                  {{ cat.status }}
+                </span>
+              </td>
+              <td class="text-right actions-cell">
+                <button
+                  type="button"
+                  class="btn-action view-btn"
+                  (click)="openDetailModal(cat)"
+                  title="View Category Details"
+                  aria-label="View Category Details"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  class="btn-action edit-btn"
+                  (click)="openEditModal(cat)"
+                  title="Edit Category"
+                  aria-label="Edit Category"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  class="btn-action delete-btn"
+                  (click)="promptDelete(cat)"
+                  title="Delete Category"
+                  aria-label="Delete Category"
+                >
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                  </svg>
+                </button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5">
+                <div class="empty-state">
+                  <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+                    <polyline points="2 17 12 22 22 17"></polyline>
+                    <polyline points="2 12 12 17 22 12"></polyline>
+                  </svg>
+                  <p class="empty-title">No categories found</p>
+                  <p class="empty-subtitle">Get started by creating your first store category.</p>
+                  <button type="button" class="btn btn-primary btn-sm" (click)="openAddModal()">Add Category</button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Pagination Bar -->
+    @if (totalItems() > 0) {
+      <div class="pagination-bar">
+        <div class="pagination-info">
+          <span>
+            Showing <strong>{{ rangeStart() }}&ndash;{{ rangeEnd() }}</strong> of <strong>{{ totalItems() }}</strong> categories
+          </span>
+          <label class="page-size-label">
+            Rows per page:
+            <select
+              class="page-size-select"
+              [ngModel]="pageSize()"
+              (ngModelChange)="onPageSizeChange($event)"
+            >
+              @for (opt of pageSizeOptions; track opt) {
+                <option [value]="opt">{{ opt }}</option>
+              }
+            </select>
+          </label>
+        </div>
+
+        <div class="pagination-controls">
+          <button
+            type="button"
+            class="page-btn"
+            [disabled]="safeCurrentPage() === 1"
+            (click)="prevPage()"
+            aria-label="Previous page"
+          >
+            Prev
+          </button>
+
+          @for (page of pageNumbers(); track page) {
+            <button
+              type="button"
+              class="page-btn"
+              [class.active]="page === safeCurrentPage()"
+              (click)="goToPage(page)"
+            >
+              {{ page }}
+            </button>
+          }
+
+          <button
+            type="button"
+            class="page-btn"
+            [disabled]="safeCurrentPage() === totalPages()"
+            (click)="nextPage()"
+            aria-label="Next page"
+          >
+            Next
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Category Details Modal -->
+  @if (isDetailModalOpen() && selectedCategory(); as cat) {
+    <div class="modal-backdrop" (click)="closeDetailModal()">
+      <div class="modal-window modal-lg" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3 class="modal-title">Category Details</h3>
+          <button type="button" class="close-btn" (click)="closeDetailModal()">&times;</button>
+        </div>
+
+        <div class="modal-body">
+          <div class="cat-detail-header">
+            <div class="cat-detail-title-row">
+              <h4 class="cat-detail-name">{{ cat.name }}</h4>
+              <div class="cat-detail-badges">
+                <span class="count-pill">{{ cat.productCount }} {{ cat.productCount === 1 ? 'item' : 'items' }}</span>
+                <span class="badge" [class.badge-active]="cat.status === 'active'" [class.badge-inactive]="cat.status === 'inactive'">
+                  {{ cat.status }}
+                </span>
+              </div>
+            </div>
+            <p class="cat-detail-desc">
+              {{ cat.description || 'No description provided for this category.' }}
+            </p>
+          </div>
+
+          <div class="cat-products-section">
+            <h5 class="section-heading">Assigned Products ({{ categoryProducts().length }})</h5>
+
+            @if (categoryProducts().length > 0) {
+              <div class="cat-products-table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Product</th>
+                      <th class="sku-column">SKU</th>
+                      <th class="text-right">Price</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (prod of categoryProducts(); track prod.id) {
+                      <tr>
+                        <td>
+                          <div class="cat-product-cell">
+                            <div class="cat-product-thumb">
+                              <img
+                                [src]="prod.imageUrl || fallbackImage"
+                                [alt]="prod.name"
+                                class="thumb-img"
+                                loading="lazy"
+                                (error)="handleImageError($event)"
+                              />
+                            </div>
+                            <span class="font-bold text-main">{{ prod.name }}</span>
+                          </div>
+                        </td>
+                        <td class="sku-column"><span class="sku-text">{{ prod.sku }}</span></td>
+                        <td class="text-right font-bold text-main">{{ prod.price | currency:'USD':'symbol':'1.2-2' }}</td>
+                        <td>
+                          <span class="badge" [class.badge-active]="prod.status === 'active'" [class.badge-inactive]="prod.status === 'inactive'">
+                            {{ prod.status }}
+                          </span>
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            } @else {
+              <div class="cat-products-empty">
+                No products are currently assigned to this category.
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeDetailModal()">Close</button>
+          <button type="button" class="btn btn-primary" (click)="editFromDetail(cat)">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+            </svg>
+            Edit Category
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Create / Edit Modal -->
+  @if (isModalOpen()) {
+    <div class="modal-backdrop" (click)="closeModal()">
+      <div class="modal-window" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3 class="modal-title">{{ isEditing() ? 'Edit Category' : 'Create Category' }}</h3>
+          <button type="button" class="close-btn" (click)="closeModal()">&times;</button>
+        </div>
+
+        <div class="modal-body">
+          @if (formError) {
+            <div class="form-error-banner">
+              {{ formError }}
+            </div>
+          }
+
+          <div class="form-group">
+            <label for="catName" class="form-label">
+              Category Name <span class="required">*</span>
+            </label>
+            <input
+              id="catName"
+              type="text"
+              class="form-control"
+              placeholder="e.g. PlayStation Games, Controllers"
+              [(ngModel)]="categoryName"
+              autofocus
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="catDesc" class="form-label">Description (Optional)</label>
+            <textarea
+              id="catDesc"
+              class="form-control"
+              rows="3"
+              placeholder="Brief description of the products grouped in this category"
+              [(ngModel)]="categoryDescription"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
+          <button type="button" class="btn btn-primary" (click)="saveCategory()">
+            {{ isEditing() ? 'Update Category' : 'Save Category' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Delete Confirmation Modal -->
+  <app-confirm-dialog
+    [visible]="isDeleteModalOpen() && categoryToDelete() !== null"
+    title="Delete Category?"
+    [message]="deleteConfirmMessage()"
+    confirmText="Confirm Delete"
+    cancelText="Cancel"
+    variant="danger"
+    [confirmDisabled]="(categoryToDelete()?.productCount ?? 0) > 0"
+    (confirmed)="confirmDelete()"
+    (cancelled)="closeDeleteModal()"
+  >
+    @if (categoryToDelete(); as cat) {
+      @if (cat.productCount > 0) {
+        <div class="warning-box" style="text-align: left; margin-top: 8px;">
+          <div class="warning-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <span>Category Deletion Blocked</span>
+          </div>
+          <p class="warning-desc">
+            This category currently contains <strong>{{ cat.productCount }} product(s)</strong>.
+            To prevent orphan catalog items, deletion is disabled until its products are reassigned or deleted.
+          </p>
+        </div>
+      } @else {
+        <p class="text-secondary text-sm" style="margin: 4px 0 0;">
+          This category does not contain any products and can be safely removed.
+        </p>
+      }
+
+      @if (deleteError) {
+        <div class="form-error-banner mt-2" style="text-align: left;">
+          {{ deleteError }}
+        </div>
+      }
+    }
+  </app-confirm-dialog>
+</div>

@@ -1,0 +1,134 @@
+:host {
+  display: block;
+  width: 100%;
+  min-height: 100vh;
+}
+
+.admin-shell {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  background-color: var(--color-background);
+  position: relative;
+}
+
+/* Desktop Sidebar Wrapper: 240px Expanded, 72px Compact */
+.sidebar-wrapper {
+  width: 240px;
+  flex: 0 0 240px;
+  flex-shrink: 0;
+  z-index: 50;
+  // The persisted state is applied during initial render. Enabling this only
+  // after that first paint prevents an expanded-to-compact flash on refresh.
+  transition: none;
+
+  &.sidebar-transitions-enabled {
+    transition: width 200ms ease, flex-basis 200ms ease,
+      transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  &.compact {
+    width: 72px;
+    flex-basis: 72px;
+  }
+}
+
+.sidebar-backdrop {
+  display: none;
+}
+
+/* Main Application Area: occupies remaining horizontal space without compressing sidebar */
+.admin-main-wrapper {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-content-area {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Centered Page Content Container (max-width: 1600px on wide monitors, starts at top) */
+.page-content {
+  width: 100%;
+  max-width: var(--content-max-width);
+  margin-inline: auto;
+  padding: 24px;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Minimal mobile/tablet menu trigger (hidden on desktop) */
+.mobile-drawer-bar {
+  display: none;
+  margin-bottom: 16px;
+}
+
+.mobile-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 12px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+  color: var(--color-text-primary);
+  font-size: 0.825rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+
+  &:hover {
+    background-color: var(--color-surface-subtle);
+  }
+}
+
+@media (max-width: 1023px) {
+  .sidebar-wrapper,
+  .sidebar-wrapper.compact {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 260px;
+    flex: none;
+    transform: translateX(-100%);
+    box-shadow: none;
+
+    &.drawer-open {
+      transform: translateX(0);
+      box-shadow: var(--shadow-md);
+    }
+  }
+
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(20, 36, 59, 0.5);
+    z-index: 45;
+  }
+
+  .mobile-drawer-bar {
+    display: flex;
+    align-items: center;
+  }
+
+  .page-content {
+    padding: 20px 18px;
+  }
+}
+
+@media (max-width: 640px) {
+  .page-content {
+    padding: 16px 12px;
+  }
+}

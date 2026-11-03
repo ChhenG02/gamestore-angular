@@ -1,0 +1,71 @@
+@if (visible()) {
+  <div class="confirm-backdrop" (click)="onBackdropClick()">
+    <div
+      #dialogCard
+      class="confirm-dialog-card"
+      role="alertdialog"
+      aria-modal="true"
+      [attr.aria-labelledby]="titleId"
+      [attr.aria-describedby]="messageId"
+      (click)="$event.stopPropagation()"
+    >
+      <!-- Centered Icon Area -->
+      <div
+        class="confirm-icon-wrapper"
+        [class.is-danger]="variant() === 'danger'"
+        [class.is-primary]="variant() === 'primary'"
+        aria-hidden="true"
+      >
+        @if (variant() === 'danger') {
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+            <line x1="12" y1="9" x2="12" y2="13"></line>
+            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+          </svg>
+        } @else {
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+        }
+      </div>
+
+      <!-- Heading & Description -->
+      <div class="confirm-content">
+        <h3 [id]="titleId" class="confirm-title">{{ title() }}</h3>
+        @if (message()) {
+          <p [id]="messageId" class="confirm-message">{{ message() }}</p>
+        }
+        <ng-content />
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="confirm-actions">
+        <button
+          #cancelBtn
+          type="button"
+          class="confirm-btn btn-cancel"
+          [disabled]="loading()"
+          (click)="onCancel()"
+        >
+          {{ cancelText() }}
+        </button>
+
+        <button
+          type="button"
+          class="confirm-btn"
+          [class.btn-confirm-danger]="variant() === 'danger'"
+          [class.btn-confirm-primary]="variant() === 'primary'"
+          [disabled]="loading() || confirmDisabled()"
+          (click)="onConfirm()"
+        >
+          @if (loading()) {
+            <span class="btn-spinner" aria-hidden="true"></span>
+          }
+          <span>{{ confirmText() }}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+}

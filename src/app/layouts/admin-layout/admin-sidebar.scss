@@ -1,0 +1,540 @@
+.sidebar {
+  width: 240px;
+  flex: 0 0 240px;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--sidebar-bg);
+  border-right: 1px solid var(--sidebar-border);
+  flex-shrink: 0;
+  z-index: 40;
+  transition: none;
+
+  /* Compact State (Desktop > 1023px) */
+  &.compact {
+    width: 72px;
+    flex-basis: 72px;
+    overflow: visible;
+
+    .sidebar-brand {
+      justify-content: center;
+      padding: 18px 8px;
+
+      .brand-identity {
+        justify-content: center;
+        flex: 0 0 auto;
+      }
+
+      .brand-text {
+        display: none;
+      }
+
+      .brand-logo-btn {
+        cursor: pointer;
+
+        &:hover {
+          background-color: var(--color-brand-primary-hover);
+
+          .logo-svg {
+            opacity: 0;
+            transform: scale(0.85);
+          }
+
+          .expand-hover-svg {
+            opacity: 1;
+            transform: scale(1);
+          }
+        }
+      }
+    }
+
+    .sidebar-nav {
+      padding: 14px 10px;
+      gap: 10px;
+      overflow: visible;
+    }
+
+    .nav-group-title {
+      display: none;
+    }
+
+    .nav-link {
+      justify-content: center;
+      padding: 10px 0;
+      gap: 0;
+
+      .nav-label {
+        display: none;
+      }
+    }
+
+    .sidebar-user-section {
+      padding: 12px 10px;
+    }
+
+    .user-profile-trigger {
+      justify-content: center;
+      padding: 6px;
+
+      .user-info,
+      .chevron-icon {
+        display: none;
+      }
+    }
+
+    .user-dropdown-menu {
+      left: 8px;
+      right: auto;
+      width: 200px;
+    }
+
+    /* Floating Hover Tooltip Pill in Compact Mode */
+    .brand-logo-btn[data-tooltip],
+    .nav-link[data-tooltip],
+    .user-profile-trigger[data-tooltip] {
+      position: relative;
+
+      &::after {
+        content: attr(data-tooltip);
+        position: absolute;
+        left: calc(100% + 12px);
+        top: 50%;
+        transform: translateY(-50%) translateX(-4px);
+        background-color: #14243b;
+        color: #ffffff;
+        border: 1px solid #2a446b;
+        padding: 6px 11px;
+        border-radius: 6px;
+        font-size: 0.775rem;
+        font-weight: 600;
+        line-height: 1.2;
+        white-space: nowrap;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition: opacity 0.15s ease, transform 0.15s ease, visibility 0.15s ease;
+        z-index: 120;
+      }
+
+      &:hover::after {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(-50%) translateX(0);
+      }
+    }
+  }
+}
+
+:host-context(.sidebar-transitions-enabled) .sidebar {
+  transition: width 200ms ease, flex-basis 200ms ease;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 18px 14px 18px 16px;
+  border-bottom: 1px solid var(--sidebar-border);
+  position: relative;
+
+  .brand-identity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* Royal Blue logo background with White icon */
+  .brand-logo-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-md);
+    border: none;
+    padding: 0;
+    background-color: var(--color-brand-primary);
+    color: var(--color-surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: default;
+    position: relative;
+    transition: background-color 0.15s ease;
+
+    .logo-svg {
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+
+    .expand-hover-svg {
+      position: absolute;
+      opacity: 0;
+      transform: scale(0.85);
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+
+    .brand-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--color-surface);
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-subtitle {
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--color-text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+
+  /* Desktop Collapse Toggle Button */
+  .collapse-toggle-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--color-text-muted);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+
+    &:hover {
+      background-color: var(--sidebar-hover-bg);
+      border-color: var(--sidebar-border);
+      color: var(--color-surface);
+    }
+  }
+
+  .mobile-close-btn {
+    display: none;
+    background: transparent;
+    border: none;
+    color: var(--color-text-muted);
+    cursor: pointer;
+    padding: 6px;
+    border-radius: var(--radius-sm);
+
+    &:hover {
+      color: var(--color-surface);
+      background-color: var(--sidebar-hover-bg);
+    }
+  }
+}
+
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.nav-group-title {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  opacity: 0.8;
+  letter-spacing: 0.06em;
+  padding: 0 12px 6px 12px;
+  white-space: nowrap;
+}
+
+.nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+  position: relative;
+
+  .nav-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--color-text-muted);
+    transition: color 0.15s ease;
+  }
+
+  /* Hover state: slightly lighter navy */
+  &:hover:not(.active) {
+    background-color: var(--sidebar-hover-bg);
+    color: var(--color-surface);
+
+    .nav-icon {
+      color: var(--color-surface);
+    }
+  }
+
+  /* Active navigation: Ice Blue background (#EAF2FC), Midnight Navy text (#14243B), Royal Blue icon (#3974B9) */
+  &.active {
+    background-color: var(--sidebar-active-bg);
+    color: var(--sidebar-active-text);
+    font-weight: 600;
+
+    .nav-icon {
+      color: var(--sidebar-active-icon);
+    }
+  }
+}
+
+/* User Profile at Sidebar Bottom */
+.sidebar-user-section {
+  padding: 12px;
+  border-top: 1px solid var(--sidebar-border);
+  position: relative;
+}
+
+.user-profile-trigger {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  background-color: transparent;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+
+  &:hover,
+  &.menu-open {
+    background-color: var(--sidebar-hover-bg);
+    border-color: var(--sidebar-border);
+  }
+
+  .user-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background-color: var(--color-brand-primary);
+    color: var(--color-surface);
+    font-size: 0.775rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .user-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+
+    .user-name {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--color-surface);
+      line-height: 1.25;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-role {
+      font-size: 0.72rem;
+      color: var(--color-text-muted);
+      line-height: 1.2;
+      margin-top: 1px;
+    }
+  }
+
+  .chevron-icon {
+    color: var(--color-text-muted);
+    display: flex;
+    align-items: center;
+    transition: transform 0.15s ease;
+  }
+
+  &.menu-open .chevron-icon {
+    transform: rotate(180deg);
+    color: var(--color-surface);
+  }
+}
+
+.user-dropdown-menu {
+  position: absolute;
+  bottom: calc(100% - 4px);
+  left: 12px;
+  right: 12px;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 60;
+
+  .dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 10px;
+    border: none;
+    border-radius: var(--radius-sm);
+    background: transparent;
+    color: var(--color-text-primary);
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 0.15s ease, color 0.15s ease;
+
+    &:hover {
+      background-color: var(--color-brand-light);
+      color: var(--color-brand-primary);
+    }
+
+    &.dropdown-logout {
+      color: var(--color-error);
+      &:hover {
+        background-color: var(--color-error-bg);
+        color: var(--color-error);
+      }
+    }
+  }
+
+  .dropdown-divider {
+    height: 1px;
+    background-color: var(--color-border);
+    margin: 4px 0;
+  }
+}
+
+/* Mobile / Tablet Drawer Override (<= 1023px): Always render expanded inside drawer */
+@media (max-width: 1023px) {
+  .sidebar,
+  .sidebar.compact {
+    width: 260px;
+    flex-basis: 260px;
+
+    .sidebar-brand {
+      justify-content: space-between;
+      padding: 18px 16px;
+
+      .brand-identity {
+        justify-content: flex-start;
+        flex: 1;
+      }
+
+      .brand-text {
+        display: flex;
+      }
+
+      .brand-logo-btn {
+        cursor: default;
+        &:hover {
+          background-color: var(--color-brand-primary);
+          .logo-svg {
+            opacity: 1;
+            transform: none;
+          }
+          .expand-hover-svg {
+            opacity: 0;
+          }
+        }
+      }
+    }
+
+    .sidebar-nav {
+      padding: 16px 12px;
+      gap: 20px;
+      overflow-y: auto;
+    }
+
+    .nav-group-title {
+      display: block;
+    }
+
+    .nav-link {
+      justify-content: flex-start;
+      padding: 9px 12px;
+      gap: 12px;
+
+      .nav-label {
+        display: inline;
+      }
+    }
+
+    .sidebar-user-section {
+      padding: 12px;
+    }
+
+    .user-profile-trigger {
+      justify-content: flex-start;
+      padding: 8px 10px;
+
+      .user-info,
+      .chevron-icon {
+        display: flex;
+      }
+    }
+
+    .user-dropdown-menu {
+      left: 12px;
+      right: 12px;
+      width: auto;
+    }
+
+    .brand-logo-btn[data-tooltip]::after,
+    .nav-link[data-tooltip]::after,
+    .user-profile-trigger[data-tooltip]::after {
+      display: none;
+    }
+  }
+
+  .sidebar-brand .collapse-toggle-btn {
+    display: none;
+  }
+
+  .sidebar-brand .mobile-close-btn {
+    display: flex;
+  }
+}

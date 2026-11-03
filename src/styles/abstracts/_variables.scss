@@ -1,0 +1,173 @@
+// ==========================================================================
+// GameStore Centralized Design Tokens
+// Brand Theme A: Midnight Blue + Ice Blue + Silver
+// ==========================================================================
+
+// 1. Official Brand Color Palette (SCSS Variables)
+$color-brand-dark: #14243B;          // Midnight Navy
+$color-brand-primary: #3974B9;       // Royal Blue
+$color-brand-primary-hover: #2D5E99; // Darker Royal Blue for hover
+$color-brand-light: #EAF2FC;         // Ice Blue
+$color-brand-light-border: #C5DCEF;  // Ice Blue border
+
+// Background and Surfaces
+$color-background: #F6F8FC;          // Main Background
+$color-surface: #FFFFFF;             // White (Cards, tables, dialogs)
+$color-surface-subtle: #F0F3F8;      // Subtle Surface
+
+// Neutral Colors
+$color-text-primary: #1E293B;        // Headings and important content
+$color-text-secondary: #64748B;      // Descriptions and secondary info
+$color-text-muted: #94A3B8;          // Hints and less important info
+$color-border: #E2E8F0;              // Card borders, dividers, table borders
+
+// Sidebar Tokens
+$sidebar-width: 240px;
+$sidebar-bg: #14243B;
+$sidebar-hover-bg: #1E3352;
+$sidebar-active-bg: #EAF2FC;
+$sidebar-active-text: #14243B;
+$sidebar-active-icon: #3974B9;
+$sidebar-border: #223754;
+
+// Semantic Colors (Independent from brand palette)
+$color-success: #16A36A;
+$color-success-bg: #ECFDF5;
+$color-success-border: #A7F3D0;
+
+$color-warning: #D99A28;
+$color-warning-bg: #FFFBEB;
+$color-warning-border: #FDE68A;
+
+$color-error: #DC5252;
+$color-error-hover: #C53D3D;
+$color-error-bg: #FEF2F2;
+$color-error-border: #FECACA;
+
+$color-info: #3974B9;
+$color-info-bg: #EAF2FC;
+$color-info-border: #C5DCEF;
+
+// Spacing
+$space-xs: 4px;
+$space-sm: 8px;
+$space-md: 16px;
+$space-lg: 24px;
+$space-xl: 32px;
+
+// Border Radius
+$radius-sm: 6px;
+$radius-md: 8px;
+$radius-lg: 12px;
+$radius-pill: 9999px;
+
+// Shadows (Restrained, subtle enterprise shadows)
+$shadow-sm: 0 1px 2px 0 rgba(20, 36, 59, 0.04);
+$shadow-md: 0 4px 12px -2px rgba(20, 36, 59, 0.08);
+
+// Layout Dimensions
+$content-max-width: 1600px;
+
+// 2. CSS Custom Properties (:root)
+:root {
+  /* Official Brand Tokens */
+  --color-brand-dark: #{$color-brand-dark};
+  --color-brand-primary: #{$color-brand-primary};
+  --color-brand-primary-hover: #{$color-brand-primary-hover};
+  --color-brand-light: #{$color-brand-light};
+  --color-brand-light-border: #{$color-brand-light-border};
+
+  /* Background & Surface Tokens */
+  --color-background: #{$color-background};
+  --color-surface: #{$color-surface};
+  --color-surface-subtle: #{$color-surface-subtle};
+
+  /* Text & Neutral Tokens */
+  --color-text-primary: #{$color-text-primary};
+  --color-text-secondary: #{$color-text-secondary};
+  --color-text-muted: #{$color-text-muted};
+  --color-border: #{$color-border};
+
+  /* Semantic Status Tokens */
+  --color-success: #{$color-success};
+  --color-success-bg: #{$color-success-bg};
+  --color-success-border: #{$color-success-border};
+
+  --color-warning: #{$color-warning};
+  --color-warning-bg: #{$color-warning-bg};
+  --color-warning-border: #{$color-warning-border};
+
+  --color-error: #{$color-error};
+  --color-error-hover: #{$color-error-hover};
+  --color-error-bg: #{$color-error-bg};
+  --color-error-border: #{$color-error-border};
+
+  --color-info: #{$color-info};
+  --color-info-bg: #{$color-info-bg};
+  --color-info-border: #{$color-info-border};
+
+  /* Functional Aliases for Components */
+  --brand-navy: #{$color-brand-dark};
+  --primary: #{$color-brand-primary};
+  --primary-hover: #{$color-brand-primary-hover};
+  --primary-light: #{$color-brand-light};
+  --color-white: #{$color-surface};
+
+  --bg-page: #{$color-background};
+  --bg-card: #{$color-surface};
+  --bg-subtle: #{$color-surface-subtle};
+
+  --text-main: #{$color-text-primary};
+  --text-secondary: #{$color-text-secondary};
+  --text-muted: #{$color-text-muted};
+
+  --border: #{$color-border};
+  --border-focus: #{$color-brand-primary};
+
+  --success: #{$color-success};
+  --success-bg: #{$color-success-bg};
+  --success-border: #{$color-success-border};
+
+  --warning: #{$color-warning};
+  --warning-bg: #{$color-warning-bg};
+  --warning-border: #{$color-warning-border};
+
+  --danger: #{$color-error};
+  --danger-hover: #{$color-error-hover};
+  --danger-bg: #{$color-error-bg};
+  --danger-border: #{$color-error-border};
+
+  --info: #{$color-info};
+  --info-bg: #{$color-info-bg};
+  --info-border: #{$color-info-border};
+
+  /* Sidebar Tokens */
+  --sidebar-width: #{$sidebar-width};
+  --sidebar-bg: #{$sidebar-bg};
+  --sidebar-hover-bg: #{$sidebar-hover-bg};
+  --sidebar-active-bg: #{$sidebar-active-bg};
+  --sidebar-active-text: #{$sidebar-active-text};
+  --sidebar-active-icon: #{$sidebar-active-icon};
+  --sidebar-border: #{$sidebar-border};
+  --sidebar-text: #{$color-text-muted};
+
+  /* Spacing */
+  --space-xs: #{$space-xs};
+  --space-sm: #{$space-sm};
+  --space-md: #{$space-md};
+  --space-lg: #{$space-lg};
+  --space-xl: #{$space-xl};
+
+  /* Border Radius */
+  --radius-sm: #{$radius-sm};
+  --radius-md: #{$radius-md};
+  --radius-lg: #{$radius-lg};
+  --radius-pill: #{$radius-pill};
+
+  /* Shadows */
+  --shadow-sm: #{$shadow-sm};
+  --shadow-md: #{$shadow-md};
+
+  /* Layout */
+  --content-max-width: #{$content-max-width};
+}
