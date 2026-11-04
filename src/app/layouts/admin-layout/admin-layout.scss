@@ -50,8 +50,18 @@
   width: 100%;
   min-width: 0;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   display: flex;
   flex-direction: column;
+}
+
+/* Lock background page scrolling when a modal or confirm dialog is active */
+:host-context(html.modal-open) .admin-content-area,
+:host-context(body.modal-open) .admin-content-area,
+:host-context(html:has(.modal-backdrop, .confirm-backdrop)) .admin-content-area,
+:host-context(body:has(.modal-backdrop, .confirm-backdrop)) .admin-content-area {
+  overflow-y: hidden !important;
+  overscroll-behavior: none !important;
 }
 
 /* Centered Page Content Container (max-width: 1600px on wide monitors, starts at top) */

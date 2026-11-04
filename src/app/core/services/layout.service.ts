@@ -20,6 +20,10 @@ export class LayoutService {
 
   readonly isSidebarCollapsed = this._isSidebarCollapsed.asReadonly();
 
+  constructor() {
+    this.initModalScrollLockObserver();
+  }
+
   toggleSidebar(): void {
     this.isSidebarOpen.update((open) => !open);
   }
@@ -69,5 +73,44 @@ export class LayoutService {
     } catch {
       // Ignore storage quota or privacy mode errors
     }
+  }
+
+  /**
+   * Automatically locks background scrolling whenever any modal or confirm dialog is open.
+   */
+  private initModalScrollLockObserver(): void {
+    if (typeof window === 'undefined' || typeof document === 'undefined') {
+      return;
+    }
+
+    const syncModalLock = () => {
+      const hasOpenModal = !!document.querySelector(
+        '.modal-backdrop, .confirm-backdrop, .sidebar-backdrop'
+      );
+      if (hasOpenModal) {
+        document.documentElement.classList.add('modal-open');
+        document.body.classList.add('modal-open');
+      } else {
+        document.documentElement.classList.remove('modal-open');
+        document.body.classList.remove('modal-open');
+      }
+    };
+
+    // Run initial sync once DOM is ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', syncModalLock, { once: true });
+    } else {
+      syncModalLock();
+    }
+
+    // Observe DOM changes for addition/removal of modal and dialog overlays
+    const observer = new MutationObserver(() => {
+      syncModalLock();
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true,
+    });
   }
 }

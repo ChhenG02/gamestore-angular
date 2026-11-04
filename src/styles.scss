@@ -445,6 +445,8 @@ button, input, select, textarea {
   justify-content: center;
   z-index: 100;
   padding: 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .modal-window {
@@ -457,6 +459,8 @@ button, input, select, textarea {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  margin: auto;
+  overscroll-behavior: contain;
 
   &.modal-lg { max-width: 680px; }
   &.delete-dialog { max-width: 440px; }
@@ -469,6 +473,8 @@ button, input, select, textarea {
   justify-content: space-between;
   padding: 16px 20px;
   border-bottom: 1px solid var(--color-border);
+  flex-shrink: 0;
+  overscroll-behavior: contain;
 
   .modal-title {
     margin: 0;
@@ -498,6 +504,7 @@ button, input, select, textarea {
   gap: 16px;
   max-height: 80vh;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .modal-footer {
@@ -508,6 +515,37 @@ button, input, select, textarea {
   align-items: center;
   justify-content: flex-end;
   gap: 10px;
+  flex-shrink: 0;
+  overscroll-behavior: contain;
+}
+
+/* ==========================================================================
+   Background Scroll Lock when Modals or Confirm Dialogs are Open
+   ========================================================================== */
+html:has(.modal-backdrop, .confirm-backdrop),
+body:has(.modal-backdrop, .confirm-backdrop),
+html.modal-open,
+body.modal-open {
+  overflow: hidden !important;
+  overscroll-behavior: none !important;
+}
+
+body:has(.modal-backdrop, .confirm-backdrop) .admin-content-area,
+body.modal-open .admin-content-area {
+  overflow-y: hidden !important;
+  overscroll-behavior: none !important;
+}
+
+body:has(.modal-backdrop, .confirm-backdrop) .pos-products-grid,
+body:has(.modal-backdrop, .confirm-backdrop) .cart-items-list,
+body.modal-open .pos-products-grid,
+body.modal-open .cart-items-list {
+  overflow-y: hidden !important;
+}
+
+body:has(.modal-backdrop, .confirm-backdrop) .sidebar-nav,
+body.modal-open .sidebar-nav {
+  overflow-y: hidden !important;
 }
 
 /* Thermal Paper Receipt */
