@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CurrencyPipe, DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { NgxEchartsDirective, provideEchartsCore } from 'ngx-echarts';
@@ -10,6 +10,7 @@ import { CanvasRenderer } from 'echarts/renderers';
 import { SalesService } from '../../core/services/sales.service';
 import { ProductService } from '../../core/services/product.service';
 import { CategoryService } from '../../core/services/category.service';
+import { LoadingStateComponent } from '../../shared/components/loading-state/loading-state';
 
 // Register required ECharts modules for tree-shaking
 echarts.use([LineChart, BarChart, GridComponent, TooltipComponent, CanvasRenderer]);
@@ -32,15 +33,23 @@ export interface CategorySalesMetric {
 
 @Component({
   selector: 'app-dashboard',
-  imports: [CurrencyPipe, DecimalPipe, RouterLink, NgxEchartsDirective],
+  imports: [CurrencyPipe, DecimalPipe, RouterLink, NgxEchartsDirective, LoadingStateComponent],
   providers: [provideEchartsCore({ echarts })],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.scss',
 })
-export class DashboardComponent {
+export class DashboardComponent implements OnInit {
   private readonly salesService = inject(SalesService);
   private readonly productService = inject(ProductService);
   private readonly categoryService = inject(CategoryService);
+
+  readonly isLoading = signal(true);
+
+  ngOnInit(): void {
+    setTimeout(() => {
+      this.isLoading.set(false);
+    }, 1000);
+  }
 
   // Selected period for Chart One (Sales Performance)
   readonly selectedPeriod = signal<SalesPeriod>('7d');

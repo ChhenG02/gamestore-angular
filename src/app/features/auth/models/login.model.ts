@@ -1,4 +1,4 @@
-export type UserRole = 'Admin' | 'Cashier';
+export type UserRole = 'ADMIN' | 'CASHIER';
 
 export interface LoginRequest {
   email: string;
@@ -8,23 +8,25 @@ export interface LoginRequest {
 
 export interface AuthUser {
   id: string;
-  name: string;
+  fullName: string;
   email: string;
   role: UserRole;
-  roleLabel: string;
-  initials: string;
 }
 
-export interface AuthResponse {
-  success: boolean;
-  user?: AuthUser;
-  token?: string;
-  error?: string;
+export interface LoginResponse {
+  accessToken: string;
+  tokenType: string;
+  expiresIn: number;
+  user: AuthUser;
 }
 
-export interface DemoAccountCredential {
-  label: string;
-  email: string;
-  password: string;
-  role: UserRole;
+export interface CurrentUser extends AuthUser {
+  status: 'ACTIVE' | 'INACTIVE';
+}
+
+export interface ApiErrorResponse {
+  status: number;
+  error: string;
+  message: string;
+  timestamp: string;
 }

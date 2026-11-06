@@ -1,9 +1,10 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { CategoryService } from '../../core/services/category.service';
 import { ProductService } from '../../core/services/product.service';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog';
+import { LoadingStateComponent } from '../../shared/components/loading-state/loading-state';
 import { Category } from '../../core/models/category.model';
 import { Product, PRODUCT_FALLBACK_IMAGE } from '../../core/models/product.model';
 
@@ -13,13 +14,21 @@ export interface CategoryWithCount extends Category {
 
 @Component({
   selector: 'app-categories',
-  imports: [CurrencyPipe, FormsModule, ConfirmDialogComponent],
+  imports: [CurrencyPipe, FormsModule, ConfirmDialogComponent, LoadingStateComponent],
   templateUrl: './categories.html',
   styleUrl: './categories.scss',
 })
-export class CategoriesComponent {
+export class CategoriesComponent implements OnInit {
   private readonly categoryService = inject(CategoryService);
   private readonly productService = inject(ProductService);
+
+  readonly isLoading = signal(true);
+
+  ngOnInit(): void {
+    setTimeout(() => {
+      this.isLoading.set(false);
+    }, 1000);
+  }
 
   readonly fallbackImage = PRODUCT_FALLBACK_IMAGE;
 

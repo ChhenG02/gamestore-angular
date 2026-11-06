@@ -35,34 +35,34 @@ export class AdminSidebar {
     {
       name: 'Main',
       items: [
-        { label: 'Dashboard', route: '/dashboard', icon: 'dashboard', roles: ['Admin'] },
-        { label: 'POS', route: '/pos', icon: 'pos', roles: ['Cashier'] },
+        { label: 'Dashboard', route: '/dashboard', icon: 'dashboard', roles: ['ADMIN'] },
+        { label: 'POS', route: '/pos', icon: 'pos', roles: ['CASHIER'] },
       ],
     },
     {
       name: 'Sales',
       items: [
-        { label: 'Sales', route: '/sales', icon: 'sales', roles: ['Admin', 'Cashier'] },
+        { label: 'Sales', route: '/sales', icon: 'sales', roles: ['ADMIN', 'CASHIER'] },
       ],
     },
     {
       name: 'Catalog',
       items: [
-        { label: 'Products', route: '/products', icon: 'products', roles: ['Admin'] },
-        { label: 'Categories', route: '/categories', icon: 'categories', roles: ['Admin'] },
+        { label: 'Products', route: '/products', icon: 'products', roles: ['ADMIN'] },
+        { label: 'Categories', route: '/categories', icon: 'categories', roles: ['ADMIN'] },
       ],
     },
     {
       name: 'Management',
       items: [
-        { label: 'Users', route: '/users', icon: 'users', roles: ['Admin'] },
-        { label: 'Settings', route: '/settings', icon: 'settings', roles: ['Admin'] },
+        { label: 'Users', route: '/users', icon: 'users', roles: ['ADMIN'] },
+        { label: 'Settings', route: '/settings', icon: 'settings', roles: ['ADMIN'] },
       ],
     },
   ];
 
   readonly navGroups = computed<NavGroup[]>(() => {
-    const activeRole: UserRole = this.authService.currentUser()?.role || 'Admin';
+    const activeRole: UserRole = this.authService.currentUser()?.role || 'ADMIN';
 
     return this.allNavGroups
       .map((group) => ({
@@ -70,6 +70,21 @@ export class AdminSidebar {
         items: group.items.filter((item) => item.roles.includes(activeRole)),
       }))
       .filter((group) => group.items.length > 0);
+  });
+
+  readonly userInitials = computed(() => {
+    const name = this.authService.currentUser()?.fullName?.trim() || '';
+    if (!name) return 'GS';
+    const parts = name.split(/\s+/);
+    if (parts.length === 1) {
+      return parts[0].slice(0, 2).toUpperCase();
+    }
+    return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  });
+
+  readonly userRoleLabel = computed(() => {
+    const role = this.authService.currentUser()?.role;
+    return role === 'ADMIN' ? 'Store Admin' : 'Store Cashier';
   });
 
   onBrandLogoClick(): void {
@@ -105,7 +120,9 @@ export class AdminSidebar {
   confirmLogout(): void {
     this.showLogoutConfirm.set(false);
     this.layoutService.closeSidebar();
-    this.authService.logout();
-    this.router.navigate(['/login']);
+    this.authService.logout().subscribe({
+      next: () => this.router.navigate(['/login']),
+      error: () => this.router.navigate(['/login']),
+    });
   }
 }

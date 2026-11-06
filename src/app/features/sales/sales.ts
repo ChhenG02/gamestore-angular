@@ -1,19 +1,28 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { SalesService } from '../../core/services/sales.service';
 import { AuthService } from '../auth/services/auth.service';
+import { LoadingStateComponent } from '../../shared/components/loading-state/loading-state';
 import { Sale } from '../../core/models/sale.model';
 
 @Component({
   selector: 'app-sales',
-  imports: [CurrencyPipe, FormsModule],
+  imports: [CurrencyPipe, FormsModule, LoadingStateComponent],
   templateUrl: './sales.html',
   styleUrl: './sales.scss',
 })
-export class SalesComponent {
+export class SalesComponent implements OnInit {
   private readonly salesService = inject(SalesService);
   readonly authService = inject(AuthService);
+
+  readonly isLoading = signal(true);
+
+  ngOnInit(): void {
+    setTimeout(() => {
+      this.isLoading.set(false);
+    }, 1000);
+  }
 
   readonly allSales = this.salesService.sales;
 
@@ -37,9 +46,9 @@ export class SalesComponent {
     const user = this.authService.currentUser();
     const sales = this.allSales();
 
-    if (user?.role === 'Cashier') {
-      const lowerName = user.name.toLowerCase();
-      return sales.filter((s) => s.cashier.toLowerCase().includes(lowerName));
+    if (user && user.role === 'CASHIER') {
+      const lowerName = user.fullName.toLowerCase();
+      return sales.filter((s) => s.cashier && s.cashier.toLowerCase().includes(lowerName));
     }
 
     return sales;

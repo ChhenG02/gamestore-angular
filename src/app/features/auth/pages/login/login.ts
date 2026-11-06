@@ -1,8 +1,8 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+
 import { AuthService } from '../../services/auth.service';
-import { DemoAccountCredential } from '../../models/login.model';
 
 @Component({
   selector: 'app-login',
@@ -15,8 +15,6 @@ export class LoginComponent {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
-
-  readonly demoAccounts = this.authService.demoAccounts;
 
   readonly showPassword = signal(false);
   readonly isSubmitting = signal(false);
@@ -46,16 +44,7 @@ export class LoginComponent {
     this.forgotPasswordNotice.update((shown) => !shown);
   }
 
-  fillDemoCredentials(account: DemoAccountCredential): void {
-    this.loginForm.patchValue({
-      email: account.email,
-      password: account.password,
-    });
-    this.authError.set('');
-    this.forgotPasswordNotice.set(false);
-  }
-
-  async onSubmit(): Promise<void> {
+  onSubmit(): void {
     this.authError.set('');
     this.forgotPasswordNotice.set(false);
 
@@ -70,27 +59,36 @@ export class LoginComponent {
 
     this.isSubmitting.set(true);
 
-    try {
-      const { email, password, rememberMe } = this.loginForm.getRawValue();
-      const response = await this.authService.login({
-        email,
-        password,
-        rememberMe,
-      });
+    const { email, password, rememberMe } =
+      this.loginForm.getRawValue();
 
-      if (!response.success) {
+    this.authService.login({
+      email,
+      password,
+      rememberMe,
+    }).subscribe({
+      next: () => {
+        const returnUrl =
+          this.route.snapshot.queryParamMap.get('returnUrl');
+
+        const destination =
+          returnUrl || this.authService.getDefaultRoute();
+
+        this.router.navigateByUrl(destination);
+      },
+
+      error: (error) => {
         this.authError.set(
-          response.error || 'Authentication failed. Please check your credentials.'
+          error.error?.message ||
+          'Authentication failed. Please check your credentials.'
         );
-        return;
-      }
 
-      const returnUrl =
-        this.route.snapshot.queryParamMap.get('returnUrl') ||
-        this.authService.getDefaultRoute();
-      await this.router.navigateByUrl(returnUrl);
-    } finally {
-      this.isSubmitting.set(false);
-    }
+        this.isSubmitting.set(false);
+      },
+
+      complete: () => {
+        this.isSubmitting.set(false);
+      },
+    });
   }
 }

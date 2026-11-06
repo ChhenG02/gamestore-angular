@@ -1,152 +1,155 @@
 import { Injectable, computed, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, tap, catchError, throwError } from 'rxjs';
+
 import {
-  AuthResponse,
   AuthUser,
-  DemoAccountCredential,
+  CurrentUser,
   LoginRequest,
+  LoginResponse,
 } from '../models/login.model';
 
-interface StaffAccountRecord extends AuthUser {
-  passwordHash: string;
-}
+import { environment } from '../../../../environments/environment.development';
 
-const AUTH_STORAGE_KEY = 'gamestore_auth_session';
+const AUTH_STORAGE_KEY = 'gamestore_access_token';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
-  /**
-   * Internal store staff accounts (mock directory prior to Spring Boot integration).
-   */
-  private readonly staffDirectory: StaffAccountRecord[] = [
-    {
-      id: 'usr-admin-01',
-      name: 'Alex Mercer',
-      email: 'admin@gamestore.com',
-      role: 'Admin',
-      roleLabel: 'Store Admin',
-      initials: 'AM',
-      passwordHash: 'admin123',
-    },
-    {
-      id: 'usr-cashier-02',
-      name: 'Jordan Lee',
-      email: 'cashier@gamestore.com',
-      role: 'Cashier',
-      roleLabel: 'Store Cashier',
-      initials: 'JL',
-      passwordHash: 'cashier123',
-    },
-  ];
+  private readonly apiUrl = `${environment.apiUrl}/auth`;
 
-  /**
-   * Exposed demo account metadata for development convenience.
-   */
-  readonly demoAccounts: DemoAccountCredential[] = this.staffDirectory.map((acc) => ({
-    label: `${acc.name} (${acc.roleLabel})`,
-    email: acc.email,
-    password: acc.passwordHash,
-    role: acc.role,
-  }));
-
-  private readonly _currentUser = signal<AuthUser | null>(this.loadStoredUser());
+  private readonly _currentUser = signal<AuthUser | null>(null);
 
   readonly currentUser = this._currentUser.asReadonly();
-  readonly isAuthenticated = computed(() => this._currentUser() !== null);
-  readonly isAdmin = computed(() => this._currentUser()?.role === 'Admin');
-  readonly isCashier = computed(() => this._currentUser()?.role === 'Cashier');
+
+  readonly isAuthenticated = computed(
+    () => this._currentUser() !== null
+  );
+
+  readonly isAdmin = computed(
+    () => this._currentUser()?.role === 'ADMIN'
+  );
+
+  readonly isCashier = computed(
+    () => this._currentUser()?.role === 'CASHIER'
+  );
+
+  constructor(private http: HttpClient) {}
 
   /**
-   * Returns the home route for the active user's role:
-   * - Admin -> /dashboard
-   * - Cashier -> /pos
+   * Authenticate staff credentials.
    */
-  getDefaultRoute(): string {
-    return this._currentUser()?.role === 'Cashier' ? '/pos' : '/dashboard';
+  login(request: LoginRequest): Observable<LoginResponse> {
+    const { rememberMe, ...credentials } = request;
+
+    return this.http
+      .post<LoginResponse>(`${this.apiUrl}/login`, {
+        email: credentials.email.trim().toLowerCase(),
+        password: credentials.password,
+      })
+      .pipe(
+        tap((response) => {
+          this.storeToken(response.accessToken, rememberMe);
+          this._currentUser.set(response.user);
+        })
+      );
   }
 
   /**
-   * Authenticates store staff credentials.
-   * Structured asynchronously so it can be replaced with HttpClient.post('/api/auth/login', req)
-   * when the Spring Boot backend is connected.
+   * Retrieve the currently authenticated user.
    */
-  async login(request: LoginRequest): Promise<AuthResponse> {
-    const normalizedEmail = request.email.trim().toLowerCase();
-    const rawPassword = request.password;
+  getMe(): Observable<CurrentUser> {
+    return this.http
+      .get<CurrentUser>(`${this.apiUrl}/me`)
+      .pipe(
+        tap((user) => {
+          this._currentUser.set(user);
+        })
+      );
+  }
 
-    // Simulate network latency for realistic loading state
-    await new Promise((resolve) => setTimeout(resolve, 450));
+  /**
+   * Restore the authenticated session when the application starts.
+   */
+  initializeSession(): Observable<CurrentUser | null> {
+    if (!this.getAccessToken()) {
+      return new Observable((subscriber) => {
+        subscriber.next(null);
+        subscriber.complete();
+      });
+    }
 
-    const matchedAccount = this.staffDirectory.find(
-      (account) =>
-        account.email.toLowerCase() === normalizedEmail &&
-        account.passwordHash === rawPassword
+    return this.getMe().pipe(
+      catchError(() => {
+        this.clearSession();
+        return new Observable<CurrentUser | null>((subscriber) => {
+          subscriber.next(null);
+          subscriber.complete();
+        });
+      })
     );
-
-    if (!matchedAccount) {
-      return {
-        success: false,
-        error: 'Invalid email address or password. Please verify your store credentials.',
-      };
-    }
-
-    const authenticatedUser: AuthUser = {
-      id: matchedAccount.id,
-      name: matchedAccount.name,
-      email: matchedAccount.email,
-      role: matchedAccount.role,
-      roleLabel: matchedAccount.roleLabel,
-      initials: matchedAccount.initials,
-    };
-
-    this._currentUser.set(authenticatedUser);
-    this.persistUser(authenticatedUser, request.rememberMe);
-
-    return {
-      success: true,
-      user: authenticatedUser,
-      token: `mock-jwt-token-${matchedAccount.id}`,
-    };
   }
 
   /**
-   * Clears the active session and removes stored credentials.
+   * Retrieve the stored access token.
    */
-  logout(): void {
-    this._currentUser.set(null);
-    if (typeof window !== 'undefined') {
-      window.localStorage.removeItem(AUTH_STORAGE_KEY);
-      window.sessionStorage.removeItem(AUTH_STORAGE_KEY);
-    }
-  }
-
-  private persistUser(user: AuthUser, rememberMe: boolean): void {
-    if (typeof window === 'undefined') return;
-
-    const serialized = JSON.stringify(user);
-    if (rememberMe) {
-      window.localStorage.setItem(AUTH_STORAGE_KEY, serialized);
-      window.sessionStorage.removeItem(AUTH_STORAGE_KEY);
-    } else {
-      window.sessionStorage.setItem(AUTH_STORAGE_KEY, serialized);
-      window.localStorage.removeItem(AUTH_STORAGE_KEY);
-    }
-  }
-
-  private loadStoredUser(): AuthUser | null {
+  getAccessToken(): string | null {
     if (typeof window === 'undefined') return null;
 
-    const raw =
-      window.localStorage.getItem(AUTH_STORAGE_KEY) ||
-      window.sessionStorage.getItem(AUTH_STORAGE_KEY);
+    return (
+      localStorage.getItem(AUTH_STORAGE_KEY) ||
+      sessionStorage.getItem(AUTH_STORAGE_KEY)
+    );
+  }
 
-    if (!raw) return null;
+  /**
+   * Store access token based on Remember Me selection.
+   */
+  private storeToken(token: string, rememberMe: boolean): void {
+    if (typeof window === 'undefined') return;
 
-    try {
-      return JSON.parse(raw) as AuthUser;
-    } catch {
-      return null;
+    if (rememberMe) {
+      localStorage.setItem(AUTH_STORAGE_KEY, token);
+      sessionStorage.removeItem(AUTH_STORAGE_KEY);
+    } else {
+      sessionStorage.setItem(AUTH_STORAGE_KEY, token);
+      localStorage.removeItem(AUTH_STORAGE_KEY);
     }
+  }
+
+  /**
+   * Return the default route based on user role.
+   */
+  getDefaultRoute(): string {
+    return this.isCashier() ? '/pos' : '/dashboard';
+  }
+
+  /**
+   * Clear local authentication state.
+   */
+  clearSession(): void {
+    this._currentUser.set(null);
+
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem(AUTH_STORAGE_KEY);
+      sessionStorage.removeItem(AUTH_STORAGE_KEY);
+    }
+  }
+
+  /**
+   * Logout from the application.
+   */
+  logout(): Observable<void> {
+    return this.http
+      .post<void>(`${this.apiUrl}/logout`, {})
+      .pipe(
+        tap(() => this.clearSession()),
+        catchError((error) => {
+          // Clear local session even if the server request fails.
+          this.clearSession();
+          return throwError(() => error);
+        })
+      );
   }
 }

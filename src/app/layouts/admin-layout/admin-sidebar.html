@@ -185,13 +185,13 @@
       class="user-profile-trigger"
       [class.menu-open]="isUserMenuOpen()"
       (click)="toggleUserMenu()"
-      [attr.data-tooltip]="(authService.currentUser()?.name || 'Alex Mercer') + ' (' + (authService.currentUser()?.role || 'Admin') + ')'"
+      [attr.data-tooltip]="(authService.currentUser()?.fullName || 'Alex Mercer') + ' (' + (authService.currentUser()?.role || 'Admin') + ')'"
       aria-label="Account options"
     >
-      <div class="user-avatar">{{ authService.currentUser()?.initials || 'AM' }}</div>
+      <div class="user-avatar">{{ userInitials() }}</div>
       <div class="user-info">
-        <span class="user-name">{{ authService.currentUser()?.name || 'Alex Mercer' }}</span>
-        <span class="user-role">{{ authService.currentUser()?.roleLabel || 'Store Admin' }}</span>
+        <span class="user-name">{{ authService.currentUser()?.fullName || 'Alex Mercer' }}</span>
+        <span class="user-role">{{ userRoleLabel() }}</span>
       </div>
       <span class="chevron-icon">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

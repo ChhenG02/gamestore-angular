@@ -230,26 +230,6 @@
         </button>
       </form>
 
-      <!-- Internal Development Quick-Fill Credentials -->
-      <div class="staff-demo-box">
-        <div class="demo-box-header">
-          <span class="demo-box-title">Demo Staff Credentials</span>
-          <span class="demo-box-hint">Click to fill</span>
-        </div>
-        <div class="demo-accounts-list">
-          @for (acc of demoAccounts; track acc.email) {
-            <button
-              type="button"
-              class="demo-account-chip"
-              (click)="fillDemoCredentials(acc)"
-            >
-              <span class="chip-role">{{ acc.role }}</span>
-              <span class="chip-email">{{ acc.email }}</span>
-            </button>
-          }
-        </div>
-      </div>
-
       <!-- Form Footer -->
       <div class="login-footer">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">

@@ -7,7 +7,10 @@
     </div>
   </div>
 
-  <!-- 4 Summary KPI Cards -->
+  @if (isLoading()) {
+    <app-loading-state message="Fetching store analytics, monthly KPIs, and sales data..." minHeight="420px" />
+  } @else {
+    <!-- 4 Summary KPI Cards -->
   <div class="stats-grid">
     <!-- 1. Revenue This Month -->
     <div class="stat-card">
@@ -187,4 +190,5 @@
       </div>
     </section>
   </div>
+  }
 </div>

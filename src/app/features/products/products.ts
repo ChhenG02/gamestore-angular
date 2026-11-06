@@ -1,22 +1,31 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ProductService } from '../../core/services/product.service';
 import { CategoryService } from '../../core/services/category.service';
 import { SalesService } from '../../core/services/sales.service';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog';
+import { LoadingStateComponent } from '../../shared/components/loading-state/loading-state';
 import { Product, PRODUCT_FALLBACK_IMAGE } from '../../core/models/product.model';
 
 @Component({
   selector: 'app-products',
-  imports: [CurrencyPipe, FormsModule, ConfirmDialogComponent],
+  imports: [CurrencyPipe, FormsModule, ConfirmDialogComponent, LoadingStateComponent],
   templateUrl: './products.html',
   styleUrl: './products.scss',
 })
-export class ProductsComponent {
+export class ProductsComponent implements OnInit {
   private readonly productService = inject(ProductService);
   private readonly categoryService = inject(CategoryService);
   private readonly salesService = inject(SalesService);
+
+  readonly isLoading = signal(true);
+
+  ngOnInit(): void {
+    setTimeout(() => {
+      this.isLoading.set(false);
+    }, 1000);
+  }
 
   readonly fallbackImage = PRODUCT_FALLBACK_IMAGE;
   readonly categories = this.categoryService.categories;

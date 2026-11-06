@@ -1,4 +1,4 @@
-import { Component, HostListener, computed, inject, signal } from '@angular/core';
+import { Component, HostListener, OnInit, computed, inject, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ProductService } from '../../core/services/product.service';
@@ -6,20 +6,29 @@ import { CategoryService } from '../../core/services/category.service';
 import { CartService } from '../../core/services/cart.service';
 import { AuthService } from '../auth/services/auth.service';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog';
+import { LoadingStateComponent } from '../../shared/components/loading-state/loading-state';
 import { Product, PRODUCT_FALLBACK_IMAGE } from '../../core/models/product.model';
 import { Sale } from '../../core/models/sale.model';
 
 @Component({
   selector: 'app-pos',
-  imports: [CurrencyPipe, FormsModule, ConfirmDialogComponent],
+  imports: [CurrencyPipe, FormsModule, ConfirmDialogComponent, LoadingStateComponent],
   templateUrl: './pos.html',
   styleUrl: './pos.scss',
 })
-export class PosComponent {
+export class PosComponent implements OnInit {
   private readonly productService = inject(ProductService);
   private readonly categoryService = inject(CategoryService);
   private readonly authService = inject(AuthService);
   readonly cartService = inject(CartService);
+
+  readonly isLoading = signal(true);
+
+  ngOnInit(): void {
+    setTimeout(() => {
+      this.isLoading.set(false);
+    }, 1000);
+  }
 
   readonly fallbackImage = PRODUCT_FALLBACK_IMAGE;
   readonly categories = this.categoryService.categories;
@@ -198,7 +207,7 @@ export class PosComponent {
     }
 
     const user = this.authService.currentUser();
-    const cashierLabel = user ? `${user.name} (${user.role})` : 'Jordan Lee (Cashier)';
+    const cashierLabel = user ? `${user.fullName} (${user.role})` : 'Jordan Lee (Cashier)';
     const checkoutResult = this.cartService.checkout(received, cashierLabel);
 
     if (checkoutResult.success && checkoutResult.sale) {

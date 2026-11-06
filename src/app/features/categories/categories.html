@@ -36,7 +36,10 @@
 
   <!-- Categories Table Card -->
   <div class="card">
-    <div class="table-container">
+    @if (isLoading()) {
+      <app-loading-state message="Fetching product categories..." minHeight="360px" />
+    } @else {
+      <div class="table-container">
       <table class="data-table">
         <thead>
           <tr>
@@ -177,6 +180,7 @@
           </button>
         </div>
       </div>
+    }
     }
   </div>
 

@@ -311,6 +311,7 @@
     display: flex;
     align-items: center;
     pointer-events: none;
+    z-index: 2;
   }
 
   .field-input {
@@ -337,6 +338,45 @@
     &.has-trailing-btn {
       padding-right: 40px;
     }
+
+    /* Chrome / WebKit & Standard Autofill highlight fix */
+    &:-webkit-autofill,
+    &:-webkit-autofill:hover,
+    &:-webkit-autofill:focus,
+    &:-webkit-autofill:active {
+      -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+      box-shadow: 0 0 0 1000px #ffffff inset !important;
+      -webkit-text-fill-color: #1e293b !important;
+      caret-color: #1e293b;
+      font-size: 0.875rem !important;
+      font-family: inherit !important;
+      transition: background-color 5000s ease-in-out 0s;
+    }
+
+    &:autofill,
+    &:autofill:hover,
+    &:autofill:focus,
+    &:autofill:active {
+      -webkit-box-shadow: 0 0 0 1000px #ffffff inset !important;
+      box-shadow: 0 0 0 1000px #ffffff inset !important;
+      -webkit-text-fill-color: #1e293b !important;
+      caret-color: #1e293b;
+      font-size: 0.875rem !important;
+      font-family: inherit !important;
+      transition: background-color 5000s ease-in-out 0s;
+    }
+
+    &:focus:-webkit-autofill {
+      -webkit-box-shadow: 0 0 0 1000px #ffffff inset, 0 0 0 3px rgba(57, 116, 185, 0.14) !important;
+      box-shadow: 0 0 0 1000px #ffffff inset, 0 0 0 3px rgba(57, 116, 185, 0.14) !important;
+      border-color: #3974b9 !important;
+    }
+
+    &:focus:autofill {
+      -webkit-box-shadow: 0 0 0 1000px #ffffff inset, 0 0 0 3px rgba(57, 116, 185, 0.14) !important;
+      box-shadow: 0 0 0 1000px #ffffff inset, 0 0 0 3px rgba(57, 116, 185, 0.14) !important;
+      border-color: #3974b9 !important;
+    }
   }
 
   &.has-error .field-input {
@@ -344,6 +384,18 @@
 
     &:focus {
       box-shadow: 0 0 0 3px rgba(220, 82, 82, 0.14);
+    }
+
+    &:focus:-webkit-autofill {
+      -webkit-box-shadow: 0 0 0 1000px #ffffff inset, 0 0 0 3px rgba(220, 82, 82, 0.14) !important;
+      box-shadow: 0 0 0 1000px #ffffff inset, 0 0 0 3px rgba(220, 82, 82, 0.14) !important;
+      border-color: var(--color-error) !important;
+    }
+
+    &:focus:autofill {
+      -webkit-box-shadow: 0 0 0 1000px #ffffff inset, 0 0 0 3px rgba(220, 82, 82, 0.14) !important;
+      box-shadow: 0 0 0 1000px #ffffff inset, 0 0 0 3px rgba(220, 82, 82, 0.14) !important;
+      border-color: var(--color-error) !important;
     }
   }
 
@@ -361,6 +413,7 @@
     justify-content: center;
     cursor: pointer;
     transition: color 0.15s ease, background-color 0.15s ease;
+    z-index: 2;
 
     &:hover {
       color: #1e293b;

@@ -52,7 +52,10 @@
       </div>
 
       <!-- Products Grid -->
-      <div class="pos-products-grid">
+      @if (isLoading()) {
+        <app-loading-state message="Loading POS catalog..." minHeight="360px" />
+      } @else {
+        <div class="pos-products-grid">
         @for (prod of catalogProducts(); track prod.id) {
           <div
             class="pos-product-card"
@@ -105,6 +108,7 @@
           </div>
         }
       </div>
+      }
     </section>
 
     <!-- Right Panel: Shopping Cart & Register -->
