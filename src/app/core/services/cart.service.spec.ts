@@ -13,8 +13,12 @@ describe('CartService and Sales Integration', () => {
     sku: 'TST-001',
     categoryId: 'cat-1',
     categoryName: 'PlayStation Games',
-    price: 50.0,
-    status: 'active',
+    sellingPrice: 50.0,
+    status: 'ACTIVE',
+    description: null,
+    imageUrl: null,
+    createdAt: '2026-01-01T00:00:00Z',
+    updatedAt: '2026-01-01T00:00:00Z',
   };
 
   const mockInactiveProduct: Product = {
@@ -23,8 +27,12 @@ describe('CartService and Sales Integration', () => {
     sku: 'TST-002',
     categoryId: 'cat-1',
     categoryName: 'PlayStation Games',
-    price: 40.0,
-    status: 'inactive',
+    sellingPrice: 40.0,
+    status: 'INACTIVE',
+    description: null,
+    imageUrl: null,
+    createdAt: '2026-01-01T00:00:00Z',
+    updatedAt: '2026-01-01T00:00:00Z',
   };
 
   beforeEach(() => {

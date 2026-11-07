@@ -25,9 +25,11 @@ export class PosComponent implements OnInit {
   readonly isLoading = signal(true);
 
   ngOnInit(): void {
-    setTimeout(() => {
-      this.isLoading.set(false);
-    }, 1000);
+    this.categoryService.loadCategories().subscribe({ error: () => {} });
+    this.productService.loadProducts().subscribe({
+      next: () => this.isLoading.set(false),
+      error: () => this.isLoading.set(false),
+    });
   }
 
   readonly fallbackImage = PRODUCT_FALLBACK_IMAGE;
@@ -43,7 +45,7 @@ export class PosComponent implements OnInit {
     const catId = this.selectedCategoryId();
 
     return this.productService.products().filter((p) => {
-      if (p.status !== 'active') {
+      if (p.status !== 'ACTIVE') {
         return false;
       }
 
@@ -142,7 +144,7 @@ export class PosComponent implements OnInit {
   }
 
   addToCart(product: Product): void {
-    if (product.status !== 'active') {
+    if (product.status !== 'ACTIVE') {
       alert(`"${product.name}" is marked Inactive and cannot be added to a sale.`);
       return;
     }

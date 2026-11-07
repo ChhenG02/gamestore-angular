@@ -46,9 +46,11 @@ export class DashboardComponent implements OnInit {
   readonly isLoading = signal(true);
 
   ngOnInit(): void {
-    setTimeout(() => {
-      this.isLoading.set(false);
-    }, 1000);
+    this.categoryService.loadCategories().subscribe({ error: () => {} });
+    this.productService.loadProducts().subscribe({
+      next: () => this.isLoading.set(false),
+      error: () => this.isLoading.set(false),
+    });
   }
 
   // Selected period for Chart One (Sales Performance)
@@ -94,7 +96,7 @@ export class DashboardComponent implements OnInit {
   });
 
   readonly activeProductsCount = computed(
-    () => this.productService.products().filter((p) => p.status === 'active').length
+    () => this.productService.products().filter((p) => p.status === 'ACTIVE').length
   );
 
   readonly totalProductsCount = computed(

@@ -6,7 +6,15 @@ import { CategoryService } from '../../core/services/category.service';
 import { SalesService } from '../../core/services/sales.service';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog';
 import { LoadingStateComponent } from '../../shared/components/loading-state/loading-state';
-import { Product, PRODUCT_FALLBACK_IMAGE } from '../../core/models/product.model';
+import {
+  Product,
+  ProductRequest,
+  ProductStatus,
+  PRODUCT_FALLBACK_IMAGE,
+} from '../../core/models/product.model';
+import { extractErrorMessage } from '../../core/utils/error.util';
+
+export type ProductStatusFilter = 'all' | 'ACTIVE' | 'INACTIVE';
 
 @Component({
   selector: 'app-products',
@@ -20,20 +28,23 @@ export class ProductsComponent implements OnInit {
   private readonly salesService = inject(SalesService);
 
   readonly isLoading = signal(true);
-
-  ngOnInit(): void {
-    setTimeout(() => {
-      this.isLoading.set(false);
-    }, 1000);
-  }
+  readonly isSubmitting = signal(false);
+  readonly isDeleting = signal(false);
 
   readonly fallbackImage = PRODUCT_FALLBACK_IMAGE;
+
+  // Categories signal bound directly to backend data
   readonly categories = this.categoryService.categories;
+
+  // Only ACTIVE categories selectable for creating or reassigning products
+  readonly activeCategories = computed(() =>
+    this.categories().filter((c) => c.status === 'ACTIVE')
+  );
 
   // Filter signals
   readonly searchQuery = signal('');
   readonly selectedCategoryId = signal('');
-  readonly selectedStatus = signal<'all' | 'active' | 'inactive'>('all');
+  readonly selectedStatus = signal<ProductStatusFilter>('all');
 
   // Pagination signals
   readonly pageSizeOptions = [10, 20, 30, 50];
@@ -97,10 +108,10 @@ export class ProductsComponent implements OnInit {
   formName = '';
   formSku = '';
   formCategoryId = '';
-  formPrice: number | null = null;
+  formSellingPrice: number | null = null;
   formDescription = '';
   formImageUrl = '';
-  formStatus: 'active' | 'inactive' = 'active';
+  formStatus: ProductStatus = 'ACTIVE';
   formError = '';
 
   // Safe delete dialog state
@@ -116,6 +127,26 @@ export class ProductsComponent implements OnInit {
 
   // Toast feedback
   feedbackMessage = signal<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  ngOnInit(): void {
+    this.loadData();
+  }
+
+  loadData(): void {
+    this.isLoading.set(true);
+    // Fetch categories and products concurrently
+    this.categoryService.loadCategories().subscribe({ error: () => {} });
+    this.productService.loadProducts().subscribe({
+      next: () => {
+        this.isLoading.set(false);
+      },
+      error: (err) => {
+        this.isLoading.set(false);
+        const msg = extractErrorMessage(err, 'Failed to load products from server.');
+        this.showFeedback('error', msg);
+      },
+    });
+  }
 
   handleImageError(event: Event): void {
     const img = event.target as HTMLImageElement;
@@ -134,7 +165,7 @@ export class ProductsComponent implements OnInit {
     this.currentPage.set(1);
   }
 
-  onStatusFilterChange(status: 'all' | 'active' | 'inactive'): void {
+  onStatusFilterChange(status: ProductStatusFilter): void {
     this.selectedStatus.set(status);
     this.currentPage.set(1);
   }
@@ -178,11 +209,12 @@ export class ProductsComponent implements OnInit {
     this.editingProductId.set(null);
     this.formName = '';
     this.formSku = '';
-    this.formCategoryId = this.categories().length > 0 ? this.categories()[0].id : '';
-    this.formPrice = null;
+    const activeCats = this.activeCategories();
+    this.formCategoryId = activeCats.length > 0 ? activeCats[0].id : '';
+    this.formSellingPrice = null;
     this.formDescription = '';
     this.formImageUrl = '';
-    this.formStatus = 'active';
+    this.formStatus = 'ACTIVE';
     this.formError = '';
     this.isModalOpen.set(true);
   }
@@ -193,9 +225,9 @@ export class ProductsComponent implements OnInit {
     this.formName = product.name;
     this.formSku = product.sku;
     this.formCategoryId = product.categoryId;
-    this.formPrice = product.price;
-    this.formDescription = product.description || '';
-    this.formImageUrl = product.imageUrl || '';
+    this.formSellingPrice = product.sellingPrice;
+    this.formDescription = product.description ?? '';
+    this.formImageUrl = product.imageUrl ?? '';
     this.formStatus = product.status;
     this.formError = '';
     this.isModalOpen.set(true);
@@ -207,12 +239,14 @@ export class ProductsComponent implements OnInit {
   }
 
   saveProduct(): void {
-    if (!this.formName.trim()) {
+    const trimmedName = this.formName.trim();
+    if (!trimmedName) {
       this.formError = 'Product name is required.';
       return;
     }
 
-    if (!this.formSku.trim()) {
+    const trimmedSku = this.formSku.trim().toUpperCase();
+    if (!trimmedSku) {
       this.formError = 'SKU is required.';
       return;
     }
@@ -222,51 +256,65 @@ export class ProductsComponent implements OnInit {
       return;
     }
 
-    if (this.formPrice === null || this.formPrice <= 0) {
+    if (this.formSellingPrice === null || this.formSellingPrice <= 0) {
       this.formError = 'Selling price must be greater than zero.';
       return;
     }
 
+    if (this.isSubmitting()) return;
+    this.isSubmitting.set(true);
+    this.formError = '';
+
+    const payload: ProductRequest = {
+      categoryId: this.formCategoryId,
+      name: trimmedName,
+      sku: trimmedSku,
+      sellingPrice: Number(this.formSellingPrice),
+      description: this.formDescription.trim() || null,
+      imageUrl: this.formImageUrl.trim() || null,
+    };
+
     if (this.isEditing()) {
       const id = this.editingProductId();
-      if (!id) return;
-
-      const result = this.productService.updateProduct(id, {
-        name: this.formName,
-        sku: this.formSku,
-        categoryId: this.formCategoryId,
-        price: Number(this.formPrice),
-        description: this.formDescription,
-        imageUrl: this.formImageUrl,
-        status: this.formStatus,
-      });
-
-      if (!result.success) {
-        this.formError = result.message || 'Failed to update product.';
+      if (!id) {
+        this.isSubmitting.set(false);
         return;
       }
 
-      this.showFeedback('success', `Product "${this.formName.trim()}" updated successfully.`);
+      this.productService.updateProduct(id, payload).subscribe({
+        next: (updated) => {
+          if (this.formStatus !== updated.status) {
+            this.productService.updateProductStatus(id, this.formStatus).subscribe({
+              error: () => {},
+            });
+          }
+          this.isSubmitting.set(false);
+          this.showFeedback('success', `Product "${updated.name}" updated successfully.`);
+          this.closeModal();
+        },
+        error: (err) => {
+          this.isSubmitting.set(false);
+          this.formError = extractErrorMessage(err, 'Failed to update product.');
+        },
+      });
     } else {
-      const result = this.productService.addProduct({
-        name: this.formName,
-        sku: this.formSku,
-        categoryId: this.formCategoryId,
-        price: Number(this.formPrice),
-        description: this.formDescription,
-        imageUrl: this.formImageUrl,
-        status: this.formStatus,
+      this.productService.createProduct(payload).subscribe({
+        next: (created) => {
+          if (this.formStatus === 'INACTIVE') {
+            this.productService.updateProductStatus(created.id, 'INACTIVE').subscribe({
+              error: () => {},
+            });
+          }
+          this.isSubmitting.set(false);
+          this.showFeedback('success', `Product "${created.name}" created successfully.`);
+          this.closeModal();
+        },
+        error: (err) => {
+          this.isSubmitting.set(false);
+          this.formError = extractErrorMessage(err, 'Failed to create product.');
+        },
       });
-
-      if (!result.success) {
-        this.formError = result.message || 'Failed to add product.';
-        return;
-      }
-
-      this.showFeedback('success', `Product "${this.formName.trim()}" created successfully.`);
     }
-
-    this.closeModal();
   }
 
   promptDelete(product: Product): void {
@@ -283,23 +331,50 @@ export class ProductsComponent implements OnInit {
 
   confirmDelete(): void {
     const product = this.productToDelete();
-    if (!product) return;
+    if (!product || this.isDeleting()) return;
+
+    this.isDeleting.set(true);
 
     if (this.isProductReferencedInSales()) {
-      this.productService.toggleProductStatus(product.id);
-      this.showFeedback('success', `Product "${product.name}" was deactivated to preserve sales history.`);
+      this.productService.updateProductStatus(product.id, 'INACTIVE').subscribe({
+        next: () => {
+          this.isDeleting.set(false);
+          this.showFeedback('success', `Product "${product.name}" was deactivated to preserve sales history.`);
+          this.closeDeleteModal();
+        },
+        error: (err) => {
+          this.isDeleting.set(false);
+          const msg = extractErrorMessage(err, `Failed to deactivate product "${product.name}".`);
+          this.showFeedback('error', msg);
+        },
+      });
     } else {
-      this.productService.deleteProduct(product.id);
-      this.showFeedback('success', `Product "${product.name}" deleted.`);
+      this.productService.deleteProduct(product.id).subscribe({
+        next: () => {
+          this.isDeleting.set(false);
+          this.showFeedback('success', `Product "${product.name}" deleted.`);
+          this.closeDeleteModal();
+        },
+        error: (err) => {
+          this.isDeleting.set(false);
+          const msg = extractErrorMessage(err, `Failed to delete product "${product.name}".`);
+          this.showFeedback('error', msg);
+        },
+      });
     }
-
-    this.closeDeleteModal();
   }
 
   toggleStatus(product: Product): void {
-    this.productService.toggleProductStatus(product.id);
-    const newStatus = product.status === 'active' ? 'inactive' : 'active';
-    this.showFeedback('success', `"${product.name}" marked as ${newStatus}.`);
+    const nextStatus: ProductStatus = product.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+    this.productService.updateProductStatus(product.id, nextStatus).subscribe({
+      next: () => {
+        this.showFeedback('success', `"${product.name}" marked as ${nextStatus}.`);
+      },
+      error: (err) => {
+        const msg = extractErrorMessage(err, `Failed to update status for "${product.name}".`);
+        this.showFeedback('error', msg);
+      },
+    });
   }
 
   clearFilters(): void {
@@ -313,6 +388,6 @@ export class ProductsComponent implements OnInit {
     this.feedbackMessage.set({ type, text });
     setTimeout(() => {
       this.feedbackMessage.set(null);
-    }, 4000);
+    }, 4500);
   }
 }

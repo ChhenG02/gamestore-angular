@@ -25,7 +25,7 @@ export class CartService {
   readonly total = computed(() => this.subtotal());
 
   addItem(product: Product): { success: boolean; message?: string } {
-    if (product.status !== 'active') {
+    if (product.status !== 'ACTIVE') {
       return { success: false, message: 'Inactive products cannot be added to a sale.' };
     }
 
@@ -49,8 +49,8 @@ export class CartService {
       const newItem: CartItem = {
         product,
         quantity: 1,
-        unitPrice: product.price,
-        subtotal: product.price,
+        unitPrice: product.sellingPrice,
+        subtotal: product.sellingPrice,
       };
       return [...current, newItem];
     });

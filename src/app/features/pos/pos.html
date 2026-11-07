@@ -81,7 +81,7 @@
               <h4 class="card-name" [title]="prod.name">{{ prod.name }}</h4>
 
               <div class="card-footer">
-                <span class="card-price">{{ prod.price | currency:'USD':'symbol':'1.2-2' }}</span>
+                <span class="card-price">{{ prod.sellingPrice | currency:'USD':'symbol':'1.2-2' }}</span>
                 <button
                   type="button"
                   class="add-item-btn"

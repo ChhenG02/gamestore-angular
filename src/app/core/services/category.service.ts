@@ -1,92 +1,100 @@
-import { Injectable, signal } from '@angular/core';
-import { Category } from '../models/category.model';
+import { Injectable, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, tap } from 'rxjs';
+import {
+  Category,
+  CategoryRequest,
+  CategoryStatus,
+  UpdateCategoryStatusRequest,
+} from '../models/category.model';
+import { environment } from '../../../environments/environment';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CategoryService {
-  private readonly _categories = signal<Category[]>([
-    {
-      id: 'cat-1',
-      name: 'PlayStation Games',
-      description: 'Physical game discs for PS5 and PS4 consoles',
-      status: 'active',
-    },
-    {
-      id: 'cat-2',
-      name: 'Xbox Games',
-      description: 'Games for Xbox Series X|S and Xbox One',
-      status: 'active',
-    },
-    {
-      id: 'cat-3',
-      name: 'Nintendo Games',
-      description: 'Game cards and cartridges for Nintendo Switch',
-      status: 'active',
-    },
-    {
-      id: 'cat-4',
-      name: 'Controllers',
-      description: 'Official and third-party wireless and wired game controllers',
-      status: 'active',
-    },
-    {
-      id: 'cat-5',
-      name: 'Headsets',
-      description: 'Gaming audio, surround sound headsets, and chat communicators',
-      status: 'active',
-    },
-    {
-      id: 'cat-6',
-      name: 'Gaming Accessories',
-      description: 'Cables, charging docks, memory cards, and protective cases',
-      status: 'active',
-    },
-  ]);
+  private readonly http = inject(HttpClient);
+  private readonly apiUrl = `${environment.apiUrl}/categories`;
 
+  private readonly _categories = signal<Category[]>([]);
   readonly categories = this._categories.asReadonly();
 
-  getCategories(): Category[] {
-    return this._categories();
+  /**
+   * Fetch all categories from the Spring Boot API.
+   */
+  loadCategories(): Observable<Category[]> {
+    return this.http.get<Category[]>(this.apiUrl).pipe(
+      tap((categories) => this._categories.set(categories))
+    );
   }
 
-  getCategoryById(id: string): Category | undefined {
+  getCategories(): Observable<Category[]> {
+    return this.loadCategories();
+  }
+
+  /**
+   * Fetch a single category by UUID.
+   */
+  getCategoryById(id: string): Observable<Category> {
+    return this.http.get<Category>(`${this.apiUrl}/${id}`);
+  }
+
+  /**
+   * Find a category in the cached signal state.
+   */
+  getCategoryFromCache(id: string): Category | undefined {
     return this._categories().find((c) => c.id === id);
   }
 
-  addCategory(data: { name: string; description: string }): Category {
-    const newCategory: Category = {
-      id: `cat-${Date.now()}`,
-      name: data.name.trim(),
-      description: data.description.trim(),
-      status: 'active',
-    };
-    this._categories.update((list) => [...list, newCategory]);
-    return newCategory;
-  }
-
-  updateCategory(id: string, data: { name: string; description: string; status?: 'active' | 'inactive' }): boolean {
-    let updated = false;
-    this._categories.update((list) =>
-      list.map((c) => {
-        if (c.id === id) {
-          updated = true;
-          return {
-            ...c,
-            name: data.name.trim(),
-            description: data.description.trim(),
-            status: data.status ?? c.status,
-          };
-        }
-        return c;
+  /**
+   * Create a new category.
+   */
+  createCategory(data: CategoryRequest): Observable<Category> {
+    return this.http.post<Category>(this.apiUrl, data).pipe(
+      tap((created) => {
+        this._categories.update((list) => [created, ...list]);
       })
     );
-    return updated;
   }
 
-  deleteCategory(id: string): boolean {
-    const initialLen = this._categories().length;
-    this._categories.update((list) => list.filter((c) => c.id !== id));
-    return this._categories().length < initialLen;
+  /**
+   * Update an existing category.
+   */
+  updateCategory(id: string, data: CategoryRequest): Observable<Category> {
+    return this.http.put<Category>(`${this.apiUrl}/${id}`, data).pipe(
+      tap((updated) => {
+        this._categories.update((list) =>
+          list.map((c) => (c.id === id ? updated : c))
+        );
+      })
+    );
+  }
+
+  /**
+   * Update category status (ACTIVE / INACTIVE).
+   */
+  updateCategoryStatus(
+    id: string,
+    status: CategoryStatus
+  ): Observable<Category> {
+    const body: UpdateCategoryStatusRequest = { status };
+    return this.http.patch<Category>(`${this.apiUrl}/${id}/status`, body).pipe(
+      tap((updated) => {
+        this._categories.update((list) =>
+          list.map((c) => (c.id === id ? { ...c, status: updated?.status ?? status } : c))
+        );
+      })
+    );
+  }
+
+  /**
+   * Delete a category by UUID.
+   */
+  deleteCategory(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${id}`).pipe(
+      tap(() => {
+        this._categories.update((list) => list.filter((c) => c.id !== id));
+      })
+    );
   }
 }

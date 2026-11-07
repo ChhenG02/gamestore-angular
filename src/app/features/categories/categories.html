@@ -60,12 +60,20 @@
               </td>
               <td class="text-secondary text-desc">{{ cat.description || '—' }}</td>
               <td class="text-center">
-                <span class="count-pill">{{ cat.productCount }} {{ cat.productCount === 1 ? 'item' : 'items' }}</span>
+                <span class="count-pill">{{ cat.productsCount }} {{ cat.productsCount === 1 ? 'item' : 'items' }}</span>
               </td>
               <td>
-                <span class="badge" [class.badge-active]="cat.status === 'active'" [class.badge-inactive]="cat.status === 'inactive'">
+                <button
+                  type="button"
+                  class="badge-status-btn"
+                  [class.badge-active]="cat.status === 'ACTIVE'"
+                  [class.badge-inactive]="cat.status === 'INACTIVE'"
+                  (click)="toggleCategoryStatus(cat)"
+                  title="Click to toggle status"
+                >
+                  <span class="status-dot"></span>
                   {{ cat.status }}
-                </span>
+                </button>
               </td>
               <td class="text-right actions-cell">
                 <button
@@ -198,10 +206,18 @@
             <div class="cat-detail-title-row">
               <h4 class="cat-detail-name">{{ cat.name }}</h4>
               <div class="cat-detail-badges">
-                <span class="count-pill">{{ cat.productCount }} {{ cat.productCount === 1 ? 'item' : 'items' }}</span>
-                <span class="badge" [class.badge-active]="cat.status === 'active'" [class.badge-inactive]="cat.status === 'inactive'">
+                <span class="count-pill">{{ cat.productsCount }} {{ cat.productsCount === 1 ? 'item' : 'items' }}</span>
+                <button
+                  type="button"
+                  class="badge-status-btn"
+                  [class.badge-active]="cat.status === 'ACTIVE'"
+                  [class.badge-inactive]="cat.status === 'INACTIVE'"
+                  (click)="toggleCategoryStatus(cat)"
+                  title="Click to toggle status"
+                >
+                  <span class="status-dot"></span>
                   {{ cat.status }}
-                </span>
+                </button>
               </div>
             </div>
             <p class="cat-detail-desc">
@@ -241,9 +257,9 @@
                           </div>
                         </td>
                         <td class="sku-column"><span class="sku-text">{{ prod.sku }}</span></td>
-                        <td class="text-right font-bold text-main">{{ prod.price | currency:'USD':'symbol':'1.2-2' }}</td>
+                        <td class="text-right font-bold text-main">{{ prod.sellingPrice | currency:'USD':'symbol':'1.2-2' }}</td>
                         <td>
-                          <span class="badge" [class.badge-active]="prod.status === 'active'" [class.badge-inactive]="prod.status === 'inactive'">
+                          <span class="badge" [class.badge-active]="prod.status === 'ACTIVE'" [class.badge-inactive]="prod.status === 'INACTIVE'">
                             {{ prod.status }}
                           </span>
                         </td>
@@ -317,9 +333,13 @@
         </div>
 
         <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" (click)="closeModal()">Cancel</button>
-          <button type="button" class="btn btn-primary" (click)="saveCategory()">
-            {{ isEditing() ? 'Update Category' : 'Save Category' }}
+          <button type="button" class="btn btn-secondary" [disabled]="isSubmitting()" (click)="closeModal()">Cancel</button>
+          <button type="button" class="btn btn-primary" [disabled]="isSubmitting()" (click)="saveCategory()">
+            @if (isSubmitting()) {
+              <span>Saving...</span>
+            } @else {
+              <span>{{ isEditing() ? 'Update Category' : 'Save Category' }}</span>
+            }
           </button>
         </div>
       </div>
@@ -334,12 +354,13 @@
     confirmText="Confirm Delete"
     cancelText="Cancel"
     variant="danger"
-    [confirmDisabled]="(categoryToDelete()?.productCount ?? 0) > 0"
+    [loading]="isDeleting()"
+    [confirmDisabled]="(categoryToDelete()?.productsCount ?? 0) > 0 || isDeleting()"
     (confirmed)="confirmDelete()"
     (cancelled)="closeDeleteModal()"
   >
     @if (categoryToDelete(); as cat) {
-      @if (cat.productCount > 0) {
+      @if (cat.productsCount > 0) {
         <div class="warning-box" style="text-align: left; margin-top: 8px;">
           <div class="warning-title">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -350,7 +371,7 @@
             <span>Category Deletion Blocked</span>
           </div>
           <p class="warning-desc">
-            This category currently contains <strong>{{ cat.productCount }} product(s)</strong>.
+            This category currently contains <strong>{{ cat.productsCount }} product(s)</strong>.
             To prevent orphan catalog items, deletion is disabled until its products are reassigned or deleted.
           </p>
         </div>

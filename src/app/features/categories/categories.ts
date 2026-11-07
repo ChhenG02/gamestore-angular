@@ -5,12 +5,9 @@ import { CategoryService } from '../../core/services/category.service';
 import { ProductService } from '../../core/services/product.service';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog';
 import { LoadingStateComponent } from '../../shared/components/loading-state/loading-state';
-import { Category } from '../../core/models/category.model';
+import { Category, CategoryRequest, CategoryStatus } from '../../core/models/category.model';
 import { Product, PRODUCT_FALLBACK_IMAGE } from '../../core/models/product.model';
-
-export interface CategoryWithCount extends Category {
-  productCount: number;
-}
+import { extractErrorMessage } from '../../core/utils/error.util';
 
 @Component({
   selector: 'app-categories',
@@ -23,12 +20,8 @@ export class CategoriesComponent implements OnInit {
   private readonly productService = inject(ProductService);
 
   readonly isLoading = signal(true);
-
-  ngOnInit(): void {
-    setTimeout(() => {
-      this.isLoading.set(false);
-    }, 1000);
-  }
+  readonly isSubmitting = signal(false);
+  readonly isDeleting = signal(false);
 
   readonly fallbackImage = PRODUCT_FALLBACK_IMAGE;
 
@@ -37,13 +30,8 @@ export class CategoriesComponent implements OnInit {
   readonly pageSize = signal(10);
   readonly currentPage = signal(1);
 
-  // List of categories with dynamic product count
-  readonly categories = computed<CategoryWithCount[]>(() => {
-    return this.categoryService.categories().map((cat) => ({
-      ...cat,
-      productCount: this.productService.getProductCountByCategory(cat.id),
-    }));
-  });
+  // Categories signal bound directly to backend data
+  readonly categories = this.categoryService.categories;
 
   readonly totalItems = computed(() => this.categories().length);
   readonly totalPages = computed(() =>
@@ -55,7 +43,7 @@ export class CategoriesComponent implements OnInit {
   readonly pageNumbers = computed(() =>
     Array.from({ length: this.totalPages() }, (_, idx) => idx + 1)
   );
-  readonly paginatedCategories = computed<CategoryWithCount[]>(() => {
+  readonly paginatedCategories = computed<Category[]>(() => {
     const start = (this.safeCurrentPage() - 1) * this.pageSize();
     return this.categories().slice(start, start + this.pageSize());
   });
@@ -68,7 +56,7 @@ export class CategoriesComponent implements OnInit {
 
   // Detail modal state
   readonly isDetailModalOpen = signal(false);
-  readonly selectedCategory = signal<CategoryWithCount | null>(null);
+  readonly selectedCategory = signal<Category | null>(null);
   readonly categoryProducts = computed<Product[]>(() => {
     const cat = this.selectedCategory();
     if (!cat) return [];
@@ -87,7 +75,7 @@ export class CategoriesComponent implements OnInit {
 
   // Delete confirmation modal state
   readonly isDeleteModalOpen = signal(false);
-  categoryToDelete = signal<CategoryWithCount | null>(null);
+  categoryToDelete = signal<Category | null>(null);
   deleteError = '';
   readonly deleteConfirmMessage = computed(() => {
     const cat = this.categoryToDelete();
@@ -96,6 +84,24 @@ export class CategoriesComponent implements OnInit {
 
   // Notification feedback
   feedbackMessage = signal<{ type: 'success' | 'error'; text: string } | null>(null);
+
+  ngOnInit(): void {
+    this.loadCategories();
+  }
+
+  loadCategories(): void {
+    this.isLoading.set(true);
+    this.categoryService.loadCategories().subscribe({
+      next: () => {
+        this.isLoading.set(false);
+      },
+      error: (err) => {
+        this.isLoading.set(false);
+        const msg = extractErrorMessage(err, 'Failed to load categories from server.');
+        this.showFeedback('error', msg);
+      },
+    });
+  }
 
   handleImageError(event: Event): void {
     const img = event.target as HTMLImageElement;
@@ -123,9 +129,13 @@ export class CategoriesComponent implements OnInit {
     this.goToPage(this.safeCurrentPage() + 1);
   }
 
-  openDetailModal(category: CategoryWithCount): void {
+  openDetailModal(category: Category): void {
     this.selectedCategory.set(category);
     this.isDetailModalOpen.set(true);
+    // Ensure product list is loaded for detail view if not already cached
+    if (this.productService.products().length === 0) {
+      this.productService.loadProducts().subscribe({ error: () => {} });
+    }
   }
 
   closeDetailModal(): void {
@@ -133,7 +143,7 @@ export class CategoriesComponent implements OnInit {
     this.selectedCategory.set(null);
   }
 
-  editFromDetail(category: CategoryWithCount): void {
+  editFromDetail(category: Category): void {
     this.closeDetailModal();
     this.openEditModal(category);
   }
@@ -147,11 +157,11 @@ export class CategoriesComponent implements OnInit {
     this.isModalOpen.set(true);
   }
 
-  openEditModal(category: CategoryWithCount): void {
+  openEditModal(category: Category): void {
     this.isEditing.set(true);
     this.editingCategoryId.set(category.id);
     this.categoryName = category.name;
-    this.categoryDescription = category.description;
+    this.categoryDescription = category.description ?? '';
     this.formError = '';
     this.isModalOpen.set(true);
   }
@@ -162,32 +172,68 @@ export class CategoriesComponent implements OnInit {
   }
 
   saveCategory(): void {
-    if (!this.categoryName.trim()) {
+    const trimmedName = this.categoryName.trim();
+    if (!trimmedName) {
       this.formError = 'Category name is required.';
       return;
     }
 
+    if (this.isSubmitting()) return;
+    this.isSubmitting.set(true);
+    this.formError = '';
+
+    const payload: CategoryRequest = {
+      name: trimmedName,
+      description: this.categoryDescription.trim() || null,
+    };
+
     if (this.isEditing()) {
       const id = this.editingCategoryId();
-      if (id) {
-        this.categoryService.updateCategory(id, {
-          name: this.categoryName,
-          description: this.categoryDescription,
-        });
-        this.showFeedback('success', `Category "${this.categoryName.trim()}" updated successfully.`);
+      if (!id) {
+        this.isSubmitting.set(false);
+        return;
       }
-    } else {
-      this.categoryService.addCategory({
-        name: this.categoryName,
-        description: this.categoryDescription,
-      });
-      this.showFeedback('success', `Category "${this.categoryName.trim()}" created successfully.`);
-    }
 
-    this.closeModal();
+      this.categoryService.updateCategory(id, payload).subscribe({
+        next: (updated) => {
+          this.isSubmitting.set(false);
+          this.showFeedback('success', `Category "${updated.name}" updated successfully.`);
+          this.closeModal();
+        },
+        error: (err) => {
+          this.isSubmitting.set(false);
+          this.formError = extractErrorMessage(err, 'Failed to update category.');
+        },
+      });
+    } else {
+      this.categoryService.createCategory(payload).subscribe({
+        next: (created) => {
+          this.isSubmitting.set(false);
+          this.showFeedback('success', `Category "${created.name}" created successfully.`);
+          this.closeModal();
+        },
+        error: (err) => {
+          this.isSubmitting.set(false);
+          this.formError = extractErrorMessage(err, 'Failed to create category.');
+        },
+      });
+    }
   }
 
-  promptDelete(category: CategoryWithCount): void {
+  toggleCategoryStatus(category: Category): void {
+    const nextStatus: CategoryStatus = category.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+    this.categoryService.updateCategoryStatus(category.id, nextStatus).subscribe({
+      next: () => {
+        this.showFeedback('success', `Category "${category.name}" marked as ${nextStatus}.`);
+      },
+      error: (err) => {
+        const msg = extractErrorMessage(err, `Failed to update status for "${category.name}".`);
+        this.showFeedback('error', msg);
+      },
+    });
+  }
+
+  promptDelete(category: Category): void {
     this.categoryToDelete.set(category);
     this.deleteError = '';
     this.isDeleteModalOpen.set(true);
@@ -201,22 +247,33 @@ export class CategoriesComponent implements OnInit {
 
   confirmDelete(): void {
     const category = this.categoryToDelete();
-    if (!category) return;
+    if (!category || this.isDeleting()) return;
 
-    if (category.productCount > 0) {
-      this.deleteError = `Cannot delete "${category.name}" because it currently contains ${category.productCount} product(s). Please reassign or delete these products first.`;
+    if (category.productsCount > 0) {
+      this.deleteError = `Cannot delete "${category.name}" because it currently contains ${category.productsCount} product(s). Please reassign or delete these products first.`;
       return;
     }
 
-    this.categoryService.deleteCategory(category.id);
-    this.showFeedback('success', `Category "${category.name}" has been deleted.`);
-    this.closeDeleteModal();
+    this.isDeleting.set(true);
+    this.deleteError = '';
+
+    this.categoryService.deleteCategory(category.id).subscribe({
+      next: () => {
+        this.isDeleting.set(false);
+        this.showFeedback('success', `Category "${category.name}" has been deleted.`);
+        this.closeDeleteModal();
+      },
+      error: (err) => {
+        this.isDeleting.set(false);
+        this.deleteError = extractErrorMessage(err, `Failed to delete category "${category.name}".`);
+      },
+    });
   }
 
   private showFeedback(type: 'success' | 'error', text: string): void {
     this.feedbackMessage.set({ type, text });
     setTimeout(() => {
       this.feedbackMessage.set(null);
-    }, 4000);
+    }, 4500);
   }
 }

@@ -126,6 +126,40 @@
   }
 }
 
+.badge-status-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  font-size: 0.725rem;
+  font-weight: 700;
+  text-transform: capitalize;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+
+  &.badge-active {
+    background-color: var(--color-success-bg);
+    color: var(--color-success);
+    border-color: var(--color-success-border);
+    .status-dot { background-color: var(--color-success); }
+  }
+
+  &.badge-inactive {
+    background-color: var(--color-surface-subtle);
+    color: var(--color-text-secondary);
+    border-color: var(--color-border);
+    .status-dot { background-color: var(--color-text-muted); }
+  }
+}
+
 /* Category Details Modal Styles */
 .cat-detail-header {
   padding: 16px;

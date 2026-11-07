@@ -1,16 +1,35 @@
 export interface Product {
   id: string;
-  name: string;
-  sku: string;
   categoryId: string;
   categoryName: string;
-  price: number;
-  status: 'active' | 'inactive';
-  description?: string;
-  imageUrl?: string;
-  platform?: 'PlayStation' | 'Xbox' | 'Nintendo' | 'Accessories';
+  name: string;
+  sku: string;
+  description: string | null;
+  sellingPrice: number;
+  imageUrl: string | null;
+  status: ProductStatus;
+  createdAt: string;
+  updatedAt: string;
 }
 
+export type ProductStatus = 'ACTIVE' | 'INACTIVE';
+
+// Create and update product request
+export interface ProductRequest {
+  categoryId: string;
+  name: string;
+  sku: string;
+  description: string | null;
+  sellingPrice: number;
+  imageUrl: string | null;
+}
+
+// Update product status request
+export interface UpdateProductStatusRequest {
+  status: ProductStatus;
+}
+
+// Fallback image when a product has no image
 export const PRODUCT_FALLBACK_IMAGE =
   'data:image/svg+xml;utf8,' +
   encodeURIComponent(`
