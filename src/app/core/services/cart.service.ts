@@ -1,7 +1,8 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { Observable, tap, throwError } from 'rxjs';
 import { CartItem } from '../models/cart.model';
 import { Product } from '../models/product.model';
-import { Sale, SaleItem } from '../models/sale.model';
+import { CreateSaleRequest, Sale, SaleItem } from '../models/sale.model';
 import { SalesService } from './sales.service';
 
 @Injectable({
@@ -99,6 +100,36 @@ export class CartService {
 
   clearCart(): void {
     this._items.set([]);
+  }
+
+  checkoutApi(amountReceived: number): Observable<Sale> {
+    const cartItems = this._items();
+    if (cartItems.length === 0) {
+      return throwError(() => new Error('Shopping cart is empty.'));
+    }
+
+    const currentTotal = this.total();
+    if (amountReceived < currentTotal) {
+      return throwError(
+        () =>
+          new Error(
+            `Amount received ($${amountReceived.toFixed(2)}) is less than total due ($${currentTotal.toFixed(2)}).`
+          )
+      );
+    }
+
+    const payload: CreateSaleRequest = {
+      items: cartItems.map((ci) => ({
+        productId: ci.product.id,
+        quantity: ci.quantity,
+      })),
+      amountReceived,
+      paymentMethod: 'Cash',
+    };
+
+    return this.salesService.createSale(payload).pipe(
+      tap(() => this.clearCart())
+    );
   }
 
   checkout(amountReceived: number, cashier = 'Alex Mercer (Admin)'): {

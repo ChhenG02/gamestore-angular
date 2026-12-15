@@ -2,14 +2,7 @@ import { Routes } from '@angular/router';
 import { AdminLayout } from './layouts/admin-layout/admin-layout';
 import { AuthLayout } from './layouts/auth-layout/auth-layout';
 import { authGuard, guestGuard, roleGuard } from './core/guards/auth.guard';
-import { LoginComponent } from './features/auth/pages/login/login';
-import { DashboardComponent } from './features/dashboard/dashboard';
-import { PosComponent } from './features/pos/pos';
-import { SalesComponent } from './features/sales/sales';
-import { ProductsComponent } from './features/products/products';
-import { CategoriesComponent } from './features/categories/categories';
-import { UsersComponent } from './features/users/users';
-import { SettingsComponent } from './features/settings/settings';
+import type { PosComponent } from './features/pos/pos';
 
 export const routes: Routes = [
   {
@@ -19,7 +12,8 @@ export const routes: Routes = [
     children: [
       {
         path: '',
-        component: LoginComponent,
+        loadComponent: () =>
+          import('./features/auth/pages/login/login').then((m) => m.LoginComponent),
         title: 'GameStore — Staff Sign In',
       },
     ],
@@ -36,44 +30,51 @@ export const routes: Routes = [
       },
       {
         path: 'dashboard',
-        component: DashboardComponent,
+        loadComponent: () =>
+          import('./features/dashboard/dashboard').then((m) => m.DashboardComponent),
         canActivate: [roleGuard(['ADMIN'])],
         title: 'GameStore — ADMIN Dashboard',
       },
       {
         path: 'pos',
-        component: PosComponent,
+        loadComponent: () =>
+          import('./features/pos/pos').then((m) => m.PosComponent),
         canActivate: [roleGuard(['CASHIER'])],
         canDeactivate: [(component: PosComponent) => component.canDeactivate()],
         title: 'GameStore — Point of Sale (POS)',
       },
       {
         path: 'sales',
-        component: SalesComponent,
+        loadComponent: () =>
+          import('./features/sales/sales').then((m) => m.SalesComponent),
         canActivate: [roleGuard(['ADMIN', 'CASHIER'])],
         title: 'GameStore — Sales History',
       },
       {
         path: 'products',
-        component: ProductsComponent,
+        loadComponent: () =>
+          import('./features/products/products').then((m) => m.ProductsComponent),
         canActivate: [roleGuard(['ADMIN'])],
         title: 'GameStore — Products Management',
       },
       {
         path: 'categories',
-        component: CategoriesComponent,
+        loadComponent: () =>
+          import('./features/categories/categories').then((m) => m.CategoriesComponent),
         canActivate: [roleGuard(['ADMIN'])],
         title: 'GameStore — Categories Management',
       },
       {
         path: 'users',
-        component: UsersComponent,
+        loadComponent: () =>
+          import('./features/users/users').then((m) => m.UsersComponent),
         canActivate: [roleGuard(['ADMIN'])],
         title: 'GameStore — Users & Access',
       },
       {
         path: 'settings',
-        component: SettingsComponent,
+        loadComponent: () =>
+          import('./features/settings/settings').then((m) => m.SettingsComponent),
         canActivate: [roleGuard(['ADMIN'])],
         title: 'GameStore — Store Settings',
       },

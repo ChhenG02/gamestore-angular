@@ -1,0 +1,341 @@
+<div class="users-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Cashier Management</h2>
+      <p class="page-subtitle">Manage store cashier accounts, login credentials, and access status.</p>
+    </div>
+    <button type="button" class="btn btn-primary" (click)="openAddModal()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+      Add Cashier
+    </button>
+  </div>
+
+  <!-- Feedback Banner -->
+  @if (feedbackMessage(); as feedback) {
+    <div
+      class="feedback-banner"
+      [class.feedback-success]="feedback.type === 'success'"
+      [class.feedback-error]="feedback.type === 'error'"
+    >
+      <span class="feedback-icon">
+        @if (feedback.type === 'success') {
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        } @else {
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="8" x2="12" y2="12"></line>
+            <line x1="12" y1="16" x2="12.01" y2="16"></line>
+          </svg>
+        }
+      </span>
+      <span>{{ feedback.text }}</span>
+    </div>
+  }
+
+  <!-- Search & Filter Controls -->
+  <div class="filter-bar">
+    <div class="filter-search">
+      <span class="filter-search-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+      </span>
+      <input
+        type="text"
+        placeholder="Search by cashier name or email..."
+        class="form-control search-field"
+        [ngModel]="searchQuery()"
+        (ngModelChange)="onSearchChange($event)"
+      />
+    </div>
+
+    <div class="filter-select-group">
+      <select
+        class="form-control select-field"
+        [ngModel]="selectedStatus()"
+        (ngModelChange)="onStatusFilterChange($event)"
+      >
+        <option value="all">All Statuses</option>
+        <option value="ACTIVE">Active Only</option>
+        <option value="INACTIVE">Inactive Only</option>
+      </select>
+
+      @if (searchQuery() || selectedStatus() !== 'all') {
+        <button type="button" class="btn btn-secondary btn-sm" (click)="clearFilters()">
+          Clear Filters
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- Cashiers Table Card -->
+  <div class="card">
+    @if (isLoading()) {
+      <app-loading-state message="Fetching cashier accounts..." minHeight="360px" />
+    } @else {
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Cashier</th>
+              <th>Email Address</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th class="text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of paginatedCashiers(); track user.id) {
+              <tr>
+                <td>
+                  <div class="user-info-cell">
+                    <div class="user-avatar-badge">{{ getInitials(user.fullName) }}</div>
+                    <span class="user-fullname">{{ user.fullName }}</span>
+                  </div>
+                </td>
+                <td class="text-secondary">{{ user.email }}</td>
+                <td>
+                  <span class="role-badge">{{ user.role }}</span>
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    class="badge-status-btn"
+                    [class.badge-active]="user.status === 'ACTIVE'"
+                    [class.badge-inactive]="user.status === 'INACTIVE'"
+                    (click)="toggleStatus(user)"
+                    title="Click to toggle status"
+                  >
+                    <span class="status-dot"></span>
+                    {{ user.status }}
+                  </button>
+                </td>
+                <td class="text-right actions-cell">
+                  <button
+                    type="button"
+                    class="btn-action edit-btn"
+                    (click)="openEditModal(user)"
+                    title="Edit Cashier"
+                    aria-label="Edit Cashier"
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+                      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-action delete-btn"
+                    (click)="promptDelete(user)"
+                    title="Delete Cashier"
+                    aria-label="Delete Cashier"
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <polyline points="3 6 5 6 21 6"></polyline>
+                      <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                    </svg>
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5">
+                  <div class="empty-state">
+                    <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                      <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                      <circle cx="9" cy="7" r="4"></circle>
+                      <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                      <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    <p class="empty-title">No cashier accounts found</p>
+                    <p class="empty-subtitle">Create a cashier account to grant POS register access.</p>
+                    <button type="button" class="btn btn-primary btn-sm" (click)="openAddModal()">Add Cashier</button>
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Pagination Bar -->
+      @if (totalItems() > 0) {
+        <div class="pagination-bar">
+          <div class="pagination-info">
+            <span>
+              Showing <strong>{{ rangeStart() }}&ndash;{{ rangeEnd() }}</strong> of <strong>{{ totalItems() }}</strong> cashiers
+            </span>
+            <label class="page-size-label">
+              Rows per page:
+              <select
+                class="page-size-select"
+                [ngModel]="pageSize()"
+                (ngModelChange)="onPageSizeChange($event)"
+              >
+                @for (opt of pageSizeOptions; track opt) {
+                  <option [value]="opt">{{ opt }}</option>
+                }
+              </select>
+            </label>
+          </div>
+
+          <div class="pagination-controls">
+            <button
+              type="button"
+              class="page-btn"
+              [disabled]="safeCurrentPage() === 1"
+              (click)="prevPage()"
+              aria-label="Previous page"
+            >
+              Prev
+            </button>
+
+            @for (page of pageNumbers(); track page) {
+              <button
+                type="button"
+                class="page-btn"
+                [class.active]="page === safeCurrentPage()"
+                (click)="goToPage(page)"
+              >
+                {{ page }}
+              </button>
+            }
+
+            <button
+              type="button"
+              class="page-btn"
+              [disabled]="safeCurrentPage() === totalPages()"
+              (click)="nextPage()"
+              aria-label="Next page"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      }
+    }
+  </div>
+
+  <!-- Create / Edit Cashier Modal -->
+  @if (isModalOpen()) {
+    <div class="modal-backdrop" (click)="closeModal()">
+      <div class="modal-window" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3 class="modal-title">{{ isEditing() ? 'Edit Cashier' : 'Add New Cashier' }}</h3>
+          <button type="button" class="close-btn" (click)="closeModal()">&times;</button>
+        </div>
+
+        <div class="modal-body">
+          @if (formError) {
+            <div class="form-error-banner">
+              {{ formError }}
+            </div>
+          }
+
+          <div class="form-group">
+            <label for="cashierFullName" class="form-label">
+              Full Name <span class="required">*</span>
+            </label>
+            <input
+              id="cashierFullName"
+              type="text"
+              class="form-control"
+              placeholder="e.g. Jordan Lee"
+              [(ngModel)]="formFullName"
+              autofocus
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="cashierEmail" class="form-label">
+              Email Address <span class="required">*</span>
+            </label>
+            <input
+              id="cashierEmail"
+              type="email"
+              class="form-control"
+              placeholder="e.g. cashier@gamestore.com"
+              [(ngModel)]="formEmail"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="cashierPassword" class="form-label">
+              {{ isEditing() ? 'New Password (Optional)' : 'Password' }}
+              @if (!isEditing()) {
+                <span class="required">*</span>
+              }
+            </label>
+            <div class="password-input-wrap">
+              <input
+                id="cashierPassword"
+                [type]="showPassword() ? 'text' : 'password'"
+                class="form-control has-trailing-btn"
+                [placeholder]="isEditing() ? 'Leave blank to keep current password' : 'Minimum 6 characters'"
+                [(ngModel)]="formPassword"
+              />
+              <button
+                type="button"
+                class="password-toggle-btn"
+                (click)="togglePasswordVisibility()"
+                [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+                [title]="showPassword() ? 'Hide password' : 'Show password'"
+              >
+                @if (showPassword()) {
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                  </svg>
+                } @else {
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                    <circle cx="12" cy="12" r="3"></circle>
+                  </svg>
+                }
+              </button>
+            </div>
+          </div>
+
+          <div class="role-notice-box">
+            <span class="role-badge">CASHIER</span>
+            <span class="role-notice-text">Account will be restricted to POS &amp; personal Sales History.</span>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" [disabled]="isSubmitting()" (click)="closeModal()">
+            Cancel
+          </button>
+          <button type="button" class="btn btn-primary" [disabled]="isSubmitting()" (click)="saveCashier()">
+            @if (isSubmitting()) {
+              <span>Saving...</span>
+            } @else {
+              <span>{{ isEditing() ? 'Update Cashier' : 'Create Cashier' }}</span>
+            }
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Delete Confirmation Modal -->
+  <app-confirm-dialog
+    [visible]="isDeleteModalOpen() && userToDelete() !== null"
+    title="Delete Cashier Account?"
+    [message]="deleteConfirmMessage()"
+    confirmText="Confirm Delete"
+    cancelText="Cancel"
+    variant="danger"
+    [loading]="isDeleting()"
+    [confirmDisabled]="isDeleting()"
+    (confirmed)="confirmDelete()"
+    (cancelled)="closeDeleteModal()"
+  />
+</div>

@@ -1,29 +1,61 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { LoadingStateComponent } from '../../shared/components/loading-state/loading-state';
+import { TimezoneService } from '../../core/services/timezone.service';
 
 @Component({
   selector: 'app-settings',
-  imports: [LoadingStateComponent],
+  imports: [FormsModule, LoadingStateComponent],
   template: `
-    <div class="placeholder-page">
+    <div class="settings-page">
       <div class="page-header">
-        <h2 class="page-title">Store Settings</h2>
-        <p class="page-subtitle">Configure store identity, receipt footers, and POS preferences.</p>
+        <div>
+          <h2 class="page-title">Store Settings</h2>
+          <p class="page-subtitle">Configure store identity, timezone, and POS preferences.</p>
+        </div>
       </div>
+
+      @if (savedMessage()) {
+        <div class="feedback-banner feedback-success">
+          <span>{{ savedMessage() }}</span>
+        </div>
+      }
 
       @if (isLoading()) {
         <app-loading-state message="Loading store configuration and preferences..." minHeight="320px" />
       } @else {
-        <div class="card">
-          <div class="card-empty">
-            <div class="empty-icon">
-              <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                <circle cx="12" cy="12" r="3"></circle>
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-              </svg>
+        <div class="settings-grid">
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Regional &amp; Timezone</h3>
+              <p class="card-desc">Choose the timezone used when querying and displaying store dates and sales timestamps.</p>
             </div>
-            <h3>GameStore Configuration</h3>
-            <p>Receipt printing formatting, store currency (USD $), and register hardware options are set to defaults for this mock environment.</p>
+
+            <div class="form-group">
+              <label for="storeTimezone" class="form-label">Store Timezone</label>
+              <select
+                id="storeTimezone"
+                class="form-control"
+                [ngModel]="selectedTimezone()"
+                (ngModelChange)="onTimezoneChange($event)"
+              >
+                @for (opt of timezoneOptions; track opt.value) {
+                  <option [value]="opt.value">{{ opt.label }}</option>
+                }
+              </select>
+            </div>
+
+            <div class="timezone-preview">
+              <span class="preview-label">Current time in selected timezone:</span>
+              <strong class="preview-value">{{ currentTimePreview() }}</strong>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">GameStore Configuration</h3>
+              <p class="card-desc">Default store identity and register formatting.</p>
+            </div>
             <div class="settings-preview">
               <span class="preview-item">Store Name: <strong>GameStore Retail #01</strong></span>
               <span class="preview-item">Currency: <strong>USD ($)</strong></span>
@@ -35,7 +67,7 @@ import { LoadingStateComponent } from '../../shared/components/loading-state/loa
     </div>
   `,
   styles: [`
-    .placeholder-page {
+    .settings-page {
       display: flex;
       flex-direction: column;
       gap: 20px;
@@ -52,36 +84,59 @@ import { LoadingStateComponent } from '../../shared/components/loading-state/loa
       margin: 4px 0 0 0;
       font-size: 0.875rem;
     }
+    .settings-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 20px;
+      width: 100%;
+    }
     .card {
       background: var(--color-surface);
       border: 1px solid var(--color-border);
       border-radius: var(--radius-lg);
-      padding: 56px 24px;
-      text-align: center;
-      width: 100%;
+      padding: 24px;
       box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
     }
-    .empty-icon {
-      color: var(--color-brand-primary);
-      margin-bottom: 16px;
+    .card-header {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
-    h3 {
-      font-size: 1.15rem;
+    .card-title {
+      font-size: 1.05rem;
       font-weight: 700;
-      margin: 0 0 8px 0;
+      margin: 0;
       color: var(--color-text-primary);
     }
-    p {
+    .card-desc {
       color: var(--color-text-secondary);
-      font-size: 0.875rem;
-      max-width: 540px;
-      margin: 0 auto 20px auto;
+      font-size: 0.85rem;
+      margin: 0;
+    }
+    .timezone-preview {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--color-background);
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+    }
+    .preview-label {
+      color: var(--color-text-secondary);
+    }
+    .preview-value {
+      color: var(--color-brand-primary);
     }
     .settings-preview {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
-      justify-content: center;
+      gap: 10px;
     }
     .preview-item {
       background: var(--color-brand-light);
@@ -94,11 +149,23 @@ import { LoadingStateComponent } from '../../shared/components/loading-state/loa
   `],
 })
 export class SettingsComponent implements OnInit {
+  private readonly timezoneService = inject(TimezoneService);
+
   readonly isLoading = signal(true);
+  readonly savedMessage = signal('');
+  readonly timezoneOptions = this.timezoneService.options;
+  readonly selectedTimezone = this.timezoneService.timezone;
+  readonly currentTimePreview = computed(() =>
+    this.timezoneService.formatNow(this.selectedTimezone())
+  );
 
   ngOnInit(): void {
-    setTimeout(() => {
-      this.isLoading.set(false);
-    }, 1000);
+    this.isLoading.set(false);
+  }
+
+  onTimezoneChange(tz: string): void {
+    this.timezoneService.setTimezone(tz);
+    this.savedMessage.set(`Timezone updated to ${tz}.`);
+    setTimeout(() => this.savedMessage.set(''), 3500);
   }
 }

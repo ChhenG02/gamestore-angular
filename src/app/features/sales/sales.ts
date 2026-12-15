@@ -19,9 +19,10 @@ export class SalesComponent implements OnInit {
   readonly isLoading = signal(true);
 
   ngOnInit(): void {
-    setTimeout(() => {
-      this.isLoading.set(false);
-    }, 1000);
+    this.salesService.loadSales().subscribe({
+      next: () => this.isLoading.set(false),
+      error: () => this.isLoading.set(false),
+    });
   }
 
   readonly allSales = this.salesService.sales;

@@ -23,3 +23,14 @@ export interface Sale {
   change: number;
   status: SaleStatus;
 }
+
+export interface CreateSaleItemRequest {
+  productId: string;
+  quantity: number;
+}
+
+export interface CreateSaleRequest {
+  items: CreateSaleItemRequest[];
+  amountReceived: number;
+  paymentMethod: PaymentMethod;
+}

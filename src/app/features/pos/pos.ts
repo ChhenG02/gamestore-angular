@@ -9,6 +9,7 @@ import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/c
 import { LoadingStateComponent } from '../../shared/components/loading-state/loading-state';
 import { Product, PRODUCT_FALLBACK_IMAGE } from '../../core/models/product.model';
 import { Sale } from '../../core/models/sale.model';
+import { extractErrorMessage } from '../../core/utils/error.util';
 
 @Component({
   selector: 'app-pos',
@@ -23,6 +24,7 @@ export class PosComponent implements OnInit {
   readonly cartService = inject(CartService);
 
   readonly isLoading = signal(true);
+  readonly isSubmitting = signal(false);
 
   ngOnInit(): void {
     this.categoryService.loadCategories().subscribe({ error: () => {} });
@@ -33,7 +35,9 @@ export class PosComponent implements OnInit {
   }
 
   readonly fallbackImage = PRODUCT_FALLBACK_IMAGE;
-  readonly categories = this.categoryService.categories;
+  readonly categories = computed(() =>
+    this.categoryService.categories().filter((c) => c.status === 'ACTIVE')
+  );
 
   // Search & Filter state
   readonly searchQuery = signal('');
@@ -208,17 +212,21 @@ export class PosComponent implements OnInit {
       return;
     }
 
-    const user = this.authService.currentUser();
-    const cashierLabel = user ? `${user.fullName} (${user.role})` : 'Jordan Lee (Cashier)';
-    const checkoutResult = this.cartService.checkout(received, cashierLabel);
+    if (this.isSubmitting()) return;
+    this.isSubmitting.set(true);
 
-    if (checkoutResult.success && checkoutResult.sale) {
-      this.lastCompletedSale.set(checkoutResult.sale);
-      this.isReceiptModalOpen.set(true);
-      this.amountReceived.set(0);
-    } else {
-      this.tenderError.set(checkoutResult.message || 'Sale checkout failed.');
-    }
+    this.cartService.checkoutApi(received).subscribe({
+      next: (sale) => {
+        this.isSubmitting.set(false);
+        this.lastCompletedSale.set(sale);
+        this.isReceiptModalOpen.set(true);
+        this.amountReceived.set(0);
+      },
+      error: (err) => {
+        this.isSubmitting.set(false);
+        this.tenderError.set(extractErrorMessage(err, 'Sale checkout failed.'));
+      },
+    });
   }
 
   closeReceiptModal(): void {
