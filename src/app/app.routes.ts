@@ -78,6 +78,13 @@ export const routes: Routes = [
         canActivate: [roleGuard(['ADMIN'])],
         title: 'GameStore — Store Settings',
       },
+      {
+        path: 'profile',
+        loadComponent: () =>
+          import('./features/profile/profile').then((m) => m.ProfileComponent),
+        canActivate: [roleGuard(['ADMIN', 'CASHIER'])],
+        title: 'GameStore — My Profile',
+      },
     ],
   },
   {

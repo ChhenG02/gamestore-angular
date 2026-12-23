@@ -1,0 +1,204 @@
+<div class="profile-page">
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">My Profile</h2>
+      <p class="page-subtitle">View your account details, update your display name, or change your password.</p>
+    </div>
+  </div>
+
+  <!-- Profile Header Card -->
+  <div class="card profile-summary-card">
+    <div class="profile-avatar-lg">{{ userInitials() }}</div>
+    <div class="profile-summary-info">
+      <h3 class="profile-summary-name">{{ user()?.fullName || 'User' }}</h3>
+      <p class="profile-summary-email">{{ user()?.email }}</p>
+      <div class="profile-badges">
+        <span class="role-badge">{{ roleLabel() }}</span>
+        <span class="status-badge">ACTIVE</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="profile-tabs" role="tablist">
+    <button
+      type="button"
+      class="tab-btn"
+      [class.active]="activeTab() === 'profile'"
+      (click)="switchTab('profile')"
+      role="tab"
+    >
+      Profile Details
+    </button>
+    <button
+      type="button"
+      class="tab-btn"
+      [class.active]="activeTab() === 'password'"
+      (click)="switchTab('password')"
+      role="tab"
+    >
+      Change Password
+    </button>
+  </div>
+
+  <!-- Tab Content -->
+  @if (activeTab() === 'profile') {
+    <div class="card profile-form-card">
+      <h3 class="card-section-title">Account Information</h3>
+
+      @if (profileFeedback(); as fb) {
+        <div
+          class="feedback-banner"
+          [class.feedback-success]="fb.type === 'success'"
+          [class.feedback-error]="fb.type === 'error'"
+        >
+          <span>{{ fb.text }}</span>
+        </div>
+      }
+
+      <div class="form-group">
+        <label for="profileFullName" class="form-label">
+          Full Name <span class="required">*</span>
+        </label>
+        <input
+          id="profileFullName"
+          type="text"
+          class="form-control"
+          placeholder="Enter your full name"
+          [(ngModel)]="fullName"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="profileEmail" class="form-label">Email Address</label>
+        <input
+          id="profileEmail"
+          type="email"
+          class="form-control"
+          [value]="user()?.email || ''"
+          disabled
+        />
+        <span class="field-hint">Email address cannot be changed here.</span>
+      </div>
+
+      <div class="form-group">
+        <label for="profileRole" class="form-label">Role</label>
+        <input
+          id="profileRole"
+          type="text"
+          class="form-control"
+          [value]="roleLabel()"
+          disabled
+        />
+      </div>
+
+      <div class="form-actions">
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="isSavingProfile()"
+          (click)="saveProfile()"
+        >
+          {{ isSavingProfile() ? 'Saving...' : 'Save Changes' }}
+        </button>
+      </div>
+    </div>
+  } @else {
+    <div class="card profile-form-card">
+      <h3 class="card-section-title">Change Password</h3>
+      <p class="card-section-desc">
+        After confirming your new password, you will be signed out and redirected to the login page.
+      </p>
+
+      @if (passwordFeedback(); as fb) {
+        <div
+          class="feedback-banner"
+          [class.feedback-success]="fb.type === 'success'"
+          [class.feedback-error]="fb.type === 'error'"
+        >
+          <span>{{ fb.text }}</span>
+        </div>
+      }
+
+      <div class="form-group">
+        <label for="currentPassword" class="form-label">
+          Current Password <span class="required">*</span>
+        </label>
+        <div class="password-input-wrap">
+          <input
+            id="currentPassword"
+            [type]="showCurrentPassword() ? 'text' : 'password'"
+            class="form-control has-trailing-btn"
+            placeholder="Enter current password"
+            [(ngModel)]="currentPassword"
+          />
+          <button
+            type="button"
+            class="password-toggle-btn"
+            (click)="showCurrentPassword.update((v) => !v)"
+            [attr.aria-label]="showCurrentPassword() ? 'Hide password' : 'Show password'"
+          >
+            {{ showCurrentPassword() ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="newPassword" class="form-label">
+          New Password <span class="required">*</span>
+        </label>
+        <div class="password-input-wrap">
+          <input
+            id="newPassword"
+            [type]="showNewPassword() ? 'text' : 'password'"
+            class="form-control has-trailing-btn"
+            placeholder="Minimum 8 characters"
+            [(ngModel)]="newPassword"
+          />
+          <button
+            type="button"
+            class="password-toggle-btn"
+            (click)="showNewPassword.update((v) => !v)"
+            [attr.aria-label]="showNewPassword() ? 'Hide password' : 'Show password'"
+          >
+            {{ showNewPassword() ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="confirmPassword" class="form-label">
+          Confirm Password <span class="required">*</span>
+        </label>
+        <div class="password-input-wrap">
+          <input
+            id="confirmPassword"
+            [type]="showConfirmPassword() ? 'text' : 'password'"
+            class="form-control has-trailing-btn"
+            placeholder="Re-enter new password"
+            [(ngModel)]="confirmPassword"
+          />
+          <button
+            type="button"
+            class="password-toggle-btn"
+            (click)="showConfirmPassword.update((v) => !v)"
+            [attr.aria-label]="showConfirmPassword() ? 'Hide password' : 'Show password'"
+          >
+            {{ showConfirmPassword() ? 'Hide' : 'Show' }}
+          </button>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button
+          type="button"
+          class="btn btn-primary"
+          [disabled]="isChangingPassword()"
+          (click)="confirmChangePassword()"
+        >
+          {{ isChangingPassword() ? 'Updating...' : 'Confirm' }}
+        </button>
+      </div>
+    </div>
+  }
+</div>

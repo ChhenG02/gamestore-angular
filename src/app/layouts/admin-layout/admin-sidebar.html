@@ -152,14 +152,14 @@
   <div class="sidebar-user-section">
     @if (isUserMenuOpen()) {
       <div class="user-dropdown-menu">
+        <button type="button" class="dropdown-item" (click)="navigateFromMenu('/profile')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span>My Profile</span>
+        </button>
         @if (authService.isAdmin()) {
-          <button type="button" class="dropdown-item" (click)="navigateFromMenu('/users')">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-              <circle cx="12" cy="7" r="4"></circle>
-            </svg>
-            <span>My Profile</span>
-          </button>
           <button type="button" class="dropdown-item" (click)="navigateFromMenu('/settings')">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="3"></circle>
@@ -167,8 +167,8 @@
             </svg>
             <span>Account Settings</span>
           </button>
-          <div class="dropdown-divider"></div>
         }
+        <div class="dropdown-divider"></div>
         <button type="button" class="dropdown-item dropdown-logout" (click)="promptLogout()">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>

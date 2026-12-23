@@ -1,5 +1,6 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { Injectable, computed, inject, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Router } from '@angular/router';
 import { Observable, tap, catchError, throwError } from 'rxjs';
 
 import {
@@ -12,14 +13,16 @@ import {
 import { environment } from '../../../../environments/environment.development';
 
 const AUTH_STORAGE_KEY = 'gamestore_access_token';
+const USER_STORAGE_KEY = 'gamestore_current_user';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
+  private readonly router = inject(Router);
   private readonly apiUrl = `${environment.apiUrl}/auth`;
 
-  private readonly _currentUser = signal<AuthUser | null>(null);
+  private readonly _currentUser = signal<AuthUser | null>(this.loadCachedUser());
 
   readonly currentUser = this._currentUser.asReadonly();
 
@@ -51,6 +54,7 @@ export class AuthService {
       .pipe(
         tap((response) => {
           this.storeToken(response.accessToken, rememberMe);
+          this.storeCachedUser(response.user, rememberMe);
           this._currentUser.set(response.user);
         })
       );
@@ -65,21 +69,60 @@ export class AuthService {
       .pipe(
         tap((user) => {
           this._currentUser.set(user);
+          this.syncCachedUser(user);
         })
       );
   }
 
   /**
-   * Restore the authenticated session when the application starts.
+   * Update the currently authenticated user's profile (full name).
    */
-  initializeSession(): Observable<CurrentUser | null> {
+  updateProfile(fullName: string): Observable<CurrentUser> {
+    return this.http
+      .patch<CurrentUser>(`${this.apiUrl}/profile`, { fullName: fullName.trim() })
+      .pipe(
+        tap((user) => {
+          this._currentUser.set(user);
+          this.syncCachedUser(user);
+        })
+      );
+  }
+
+  /**
+   * Change the currently authenticated user's password.
+   */
+  changePassword(payload: {
+    currentPassword: string;
+    newPassword: string;
+    confirmPassword: string;
+  }): Observable<{ status: number; message: string; timestamp?: string }> {
+    return this.http.patch<{ status: number; message: string; timestamp?: string }>(
+      `${this.apiUrl}/password`,
+      payload
+    );
+  }
+
+  /**
+   * Restore the authenticated session without blocking initial render when cached user exists.
+   * Revalidates /auth/me in the background and redirects to /login only if the session is invalid.
+   */
+  initializeSession(): Observable<CurrentUser | null> | void {
     if (!this.getAccessToken()) {
-      return new Observable((subscriber) => {
-        subscriber.next(null);
-        subscriber.complete();
-      });
+      return;
     }
 
+    if (this._currentUser()) {
+      // Cached user exists: render shell/sidebar immediately and revalidate in background
+      this.getMe().subscribe({
+        error: () => {
+          this.clearSession();
+          this.router.navigate(['/login']);
+        },
+      });
+      return;
+    }
+
+    // Legacy token without cached user: fetch once before routing
     return this.getMe().pipe(
       catchError(() => {
         this.clearSession();
@@ -118,6 +161,46 @@ export class AuthService {
     }
   }
 
+  private loadCachedUser(): AuthUser | null {
+    if (typeof window === 'undefined' || !this.getAccessToken()) {
+      return null;
+    }
+
+    try {
+      const raw =
+        localStorage.getItem(USER_STORAGE_KEY) ||
+        sessionStorage.getItem(USER_STORAGE_KEY);
+      return raw ? (JSON.parse(raw) as AuthUser) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  private storeCachedUser(user: AuthUser, rememberMe: boolean): void {
+    if (typeof window === 'undefined') return;
+
+    const payload = JSON.stringify({
+      id: user.id,
+      fullName: user.fullName,
+      email: user.email,
+      role: user.role,
+    });
+
+    if (rememberMe) {
+      localStorage.setItem(USER_STORAGE_KEY, payload);
+      sessionStorage.removeItem(USER_STORAGE_KEY);
+    } else {
+      sessionStorage.setItem(USER_STORAGE_KEY, payload);
+      localStorage.removeItem(USER_STORAGE_KEY);
+    }
+  }
+
+  private syncCachedUser(user: AuthUser): void {
+    if (typeof window === 'undefined') return;
+    const rememberMe = Boolean(localStorage.getItem(AUTH_STORAGE_KEY));
+    this.storeCachedUser(user, rememberMe);
+  }
+
   /**
    * Return the default route based on user role.
    */
@@ -134,6 +217,8 @@ export class AuthService {
     if (typeof window !== 'undefined') {
       localStorage.removeItem(AUTH_STORAGE_KEY);
       sessionStorage.removeItem(AUTH_STORAGE_KEY);
+      localStorage.removeItem(USER_STORAGE_KEY);
+      sessionStorage.removeItem(USER_STORAGE_KEY);
     }
   }
 
